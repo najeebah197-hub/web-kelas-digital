@@ -658,3 +658,10 @@ body.rail .has-tabbar>.page{margin:0;width:100%;max-width:none;min-width:0;paddi
 body.rail .page>*{min-width:0;max-width:100%}
 @media (max-width:520px){body.rail .page .row{flex-wrap:wrap}body.rail .page table{display:block;overflow-x:auto}body.rail .tabbar button{font-size:9.5px}}
 body.rail .dock{inset-inline-start:auto;inset-inline-end:8px;bottom:12px}
+
+/* pemilih Google Drive */
+.dp-list{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.dp-row{display:flex;align-items:center;gap:10px;text-align:start;justify-content:flex-start}
+.dp-row .dp-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.bad-t{color:#dc2626;font-weight:600}.mq-q{display:grid;gap:8px;padding:10px 0;border-top:1px solid rgba(128,128,160,.25)}.mq-q.done{opacity:.92}

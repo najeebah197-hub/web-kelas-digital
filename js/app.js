@@ -288,6 +288,14 @@ var T = {
   classNone: ['Kelas (tidak dipilih = semua kelas)', 'Classes (none selected = all)', 'الصفوف (بدون اختيار = الكل)'],
   stampDesign: ['Reka bentuk cop', 'Stamp design', 'تصميم الختم'],
   content: ['Bahan pengajaran', 'Teaching content', 'محتوى الدرس'],
+  drivePick: ['📂 Pilih dari Google Drive', '📂 Choose from Google Drive', '📂 اختيار من جوجل درايف'],
+  driveBtn: ['📂 Drive', '📂 Drive', '📂 درايف'],
+  driveTitle: ['Pilih fail dari Google Drive', 'Choose a file from Google Drive', 'اختر ملفاً من جوجل درايف'],
+  driveHint: ['Fail akan dikongsi sebagai "sesiapa yang ada pautan: lihat sahaja" supaya pelajar boleh membukanya.', 'The file is shared as "anyone with the link: view only" so students can open it.', 'تتم مشاركة الملف كـ «أي شخص لديه الرابط: عرض فقط» ليتمكن الطلاب من فتحه.'],
+  driveNone: ['Tiada fail dijumpai. Cuba kata kunci lain.', 'No files found. Try another keyword.', 'لا توجد ملفات. جرّب كلمة أخرى.'],
+  driveShared: ['Fail dipilih dan dikongsi untuk pelajar.', 'File chosen and shared with students.', 'تم اختيار الملف ومشاركته مع الطلاب.'],
+  driveLinked: ['Fail dipilih.', 'File chosen.', 'تم اختيار الملف.'],
+  ytPrivHint: ['Video YouTube mesti "Unlisted" atau "Public". Video "Private" tidak boleh dimainkan oleh pelajar.', 'YouTube videos must be "Unlisted" or "Public". "Private" videos cannot be played by students.', 'يجب أن يكون فيديو يوتيوب «غير مدرج» أو «عام». لا يمكن تشغيل الفيديو «الخاص».'],
   addFile: ['+ Fail nota / ABM', '+ Note / material file', '+ ملف'],
   addLink: ['+ Pautan nota', '+ Note link', '+ رابط'],
   addSlides: ['+ Google Slides', '+ Google Slides', '+ شرائح'],
@@ -497,6 +505,18 @@ var T = {
   idsCopied: ['Senarai disalin. Tampal dalam Sheets atau dokumen.', 'List copied. Paste it into Sheets or a document.', 'تم النسخ. الصقها في جدول أو مستند.'],
   newId: ['ID baharu', 'New ID', 'رقم جديد'],
   idsHint: ['ID dijana automatik selepas Simpan. Beri ID kepada setiap pelajar secara peribadi. Pelajar tidak perlu akaun Google.', 'IDs are generated automatically after Save. Give each student their ID privately. Students do not need a Google account.', 'تُنشأ الأرقام تلقائيًا بعد الحفظ. أعطِ كل طالب رقمه سرًّا. لا يحتاج الطلاب إلى حساب Google.'],
+  mqTitle: ['Soalan untuk bahan ini', 'Questions for this material', 'أسئلة لهذه المادة'],
+  mqHint: ['Pelajar melihat bahan ini, kemudian menjawab soalan di bawahnya. Bahan dikira siap selepas semua soalan dijawab.', 'Students view this material, then answer the questions below it. The material counts as done once every question is answered.', 'يطّلع الطلاب على المادة ثم يجيبون عن الأسئلة أسفلها. تُحتسب المادة منجزة بعد الإجابة عن كل الأسئلة.'],
+  mqNo: ['Soalan', 'Question', 'السؤال'],
+  mqStatus: ['Soalan dijawab', 'Questions answered', 'الأسئلة المجابة'],
+  mqRule: ['Lihat bahan di atas, kemudian jawab semua soalan.', 'View the material above, then answer all questions.', 'اطّلع على المادة أعلاه ثم أجب عن جميع الأسئلة.'],
+  mqDone: ['Siap! Semua soalan sudah dijawab.', 'Done! All questions answered.', 'تم! أُجيب عن جميع الأسئلة.'],
+  ytCheck: ['Semak video', 'Check video', 'فحص الفيديو'],
+  ytChk_wait: ['Menyemak…', 'Checking…', 'جارٍ الفحص…'],
+  ytChk_ok: ['✅ Video boleh dimainkan pelajar.', '✅ Students can play this video.', '✅ يمكن للطلاب تشغيل الفيديو.'],
+  ytChk_privat: ['❌ Video ini Private (atau tidak dibenarkan embed). Tukar kepada Unlisted dalam YouTube Studio.', '❌ This video is Private (or embedding is off). Change it to Unlisted in YouTube Studio.', '❌ هذا الفيديو خاص (أو التضمين معطّل). غيّره إلى «غير مدرج» في YouTube Studio.'],
+  ytChk_tiada: ['❌ Video tidak ditemui. Semak pautan.', '❌ Video not found. Check the link.', '❌ لم يتم العثور على الفيديو. تحقق من الرابط.'],
+  ytChk_tidak: ['⚠️ Tidak dapat disemak sekarang.', '⚠️ Could not check right now.', '⚠️ تعذّر الفحص الآن.'],
   vqTitle: ['Soalan dalam video', 'Questions inside the video', 'أسئلة داخل الفيديو'],
   vqAdd: ['+ Tambah soalan', '+ Add question', '+ إضافة سؤال'],
   vqTime: ['Masa (minit:saat)', 'Time (min:sec)', 'الوقت (دقيقة:ثانية)'],
@@ -830,7 +850,7 @@ var APPLY = {
     D.interaksi = D.interaksi || {};
     if (p.interaksi && p.interaksi.length) D.interaksi[id] = p.interaksi; else delete D.interaksi[id];
     D.soalanVideo = D.soalanVideo || {};
-    p.bahan.forEach(function (b) { if (b.jenis === 'video') { if (b.soalan && b.soalan.length) D.soalanVideo[b.id] = b.soalan; else delete D.soalanVideo[b.id]; } });
+    p.bahan.forEach(function (b) { if (b.soalan && b.soalan.length) D.soalanVideo[b.id] = b.soalan; else delete D.soalanVideo[b.id]; });
     if (p.hariIni) D.tetapan.topikHariIni = id;
     else if (D.tetapan.topikHariIni === id) D.tetapan.topikHariIni = '';
   },
@@ -1283,7 +1303,7 @@ function topicState(tp) {
   if (role() === 'pelajar' && videosOf(tp.id).length) {
     var list = tasksOf(tp, D.me.id), n = countDone(list);
     pct = list.length ? Math.round(n / list.length * 100) : 0;
-    video = list.filter(function (x) { return x.tab === 'video' && !x.done; }).length;
+    video = list.filter(function (x) { return x.tab !== 'exit' && !x.done; }).length;
     if (video) b = lbl('b-warn', t('todo'));
   }
   return { pct: pct, badge: b, open: open, video: video };
@@ -1331,7 +1351,7 @@ function embedUrl(u) {
   if ((m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/))) return 'https://www.youtube-nocookie.com/embed/' + m[1];
   if ((m = u.match(/docs\.google\.com\/presentation\/d\/(e\/)?([\w-]+)/))) return 'https://docs.google.com/presentation/d/' + (m[1] || '') + m[2] + '/embed';
   if ((m = u.match(/docs\.google\.com\/(document|spreadsheets)\/d\/([\w-]+)/))) return 'https://docs.google.com/' + m[1] + '/d/' + m[2] + '/preview';
-  if ((m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/))) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
+  if ((m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#\s]*&)?id=)([\w-]+)/))) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
   if ((m = u.match(/canva\.com\/design\/([\w-]+(?:\/[\w-]+)?)\/(?:view|watch)/))) return 'https://www.canva.com/design/' + m[1] + '/view?embed';
   return '';
 }
@@ -1358,6 +1378,7 @@ function material(b) {
   var frame = frameFor(b.url, 'frame' + (b.jenis === 'game' || b.jenis === 'nota' ? ' tall' : ''));
   var pel = b.jenis === 'video' && role() === 'pelajar', yt = pel && ytId(b.url);
   if (yt) return '<div class="card solid stack">' + head + open + '<div class="vp" data-bid="' + h(b.id) + '" data-yt="' + h(yt) + '"></div></div>';
+ if (role() === 'pelajar' && ((S.data.soalanVideo || {})[b.id] || []).length) return '<div class="card solid stack">' + head + open + frame + mqPanel(b) + '</div>';
   var tonton = pel ? '<button type="button" class="btn pri full" data-a="tonton" data-v="' + h(b.id) + '" data-wait="1" disabled>👀 ' + t('watchedBtn') + '</button>' : '';
   return '<div class="card solid stack">' + head + open + frame + (b.jenis === 'game' ? '<p class="small muted">' + t('gameHint') + '</p>' : '') + tonton + '</div>';
 }
@@ -1828,9 +1849,11 @@ VIEWS.edit = function (root) {
   var items = f.bahan.map(function (b, i) {
     var src = b.fileId ? '<p class="small tone">' + t('fileSaved') + '</p>'
       : b.isFile ? '<input type="file" data-bfile="' + i + '" accept=".pdf,.doc,.docx,.ppt,.pptx,image/*,audio/*,video/*">' + (b.fail ? '<p class="small tone">' + h(b.fail.nama) + '</p>' : '')
-      : '<input type="url" data-f="topic" data-k="bahan.' + i + '.url" value="' + h(b.url) + '" placeholder="https://" aria-label="' + t('link') + '">';
+      : '<div class="row" style="flex-wrap:nowrap"><input style="flex:1;min-width:0" type="url" data-f="topic" data-k="bahan.' + i + '.url" value="' + h(b.url) + '" placeholder="https://" aria-label="' + t('link') + '">' +
+        (b.jenis === 'game' ? '' : '<button type="button" class="btn sm" data-a="drivePick" data-v="' + b.jenis + '" data-i="' + i + '">' + t('driveBtn') + '</button>') + '</div>' +
+        (b.jenis === 'video' && ytId(b.url) ? '<p class="small tone">' + t('ytPrivHint') + '</p>' : '');
     return '<div class="card solid stack tight"><div class="row between">' + lbl('b-pri', t(kind[b.jenis])) + '<button class="btn sm bad" data-a="delItem" data-v="' + i + '" aria-label="' + t('del') + '">' + ic('trash', 14) + '</button></div>' +
-      '<input data-f="topic" data-k="bahan.' + i + '.tajuk" value="' + h(b.tajuk) + '" placeholder="' + t('itemTitle') + '" aria-label="' + t('itemTitle') + '">' + src + (b.jenis === 'video' ? svEditor(b, i) : '') + '</div>';
+      '<input data-f="topic" data-k="bahan.' + i + '.tajuk" value="' + h(b.tajuk) + '" placeholder="' + t('itemTitle') + '" aria-label="' + t('itemTitle') + '">' + src + (b.jenis === 'video' && ytId(b.url) ? '<div class="row"><button type="button" class="btn sm" data-a="ytSemak" data-v="' + i + '">🔎 ' + t('ytCheck') + '</button>' + ytChkText(b.url) + '</div>' : '') + svEditor(b, i) + '</div>';
   }).join('');
   var ixItems = ixEditor(f);
   var shell = '<div><button class="btn sm" data-a="go" data-v="topics">' + ic('back', 16) + t('back') + '</button><h1 style="margin-top:10px">' + (f.id ? t('editTopic') : t('newTopic')) + '</h1></div><div data-r="form" class="stack"></div>';
@@ -1851,7 +1874,7 @@ VIEWS.edit = function (root) {
       '<h2>' + t('content') + '</h2><div class="banner row between"><span>' + t('matHint') + '</span><a class="btn sm" target="_blank" rel="noopener" href="https://drive.google.com/drive/my-drive">' + t('openMyDrive') + '</a></div>' + items +
       ixItems + '<div class="row">' + [['nota', 1, 'addFile'], ['nota', 0, 'addLink'], ['slaid', 0, 'addSlides'], ['video', 0, 'addVideo'], ['game', 0, 'addGame']].map(function (x) {
         return '<button class="btn sm" data-a="addItem" data-v="' + x[0] + '" data-file-kind="' + x[1] + '">' + t(x[2]) + '</button>';
-      }).join('') + '</div><div class="row"><button class="btn" data-a="go" data-v="topics">' + t('cancel') + '</button><button class="btn" data-a="saveTopic" data-v="draf">' + t('saveDraft') + '</button><button class="btn pri" data-a="saveTopic" data-v="terbit">' + t('publish') + '</button></div>'
+      }).join('') + '<button class="btn sm pri" data-a="drivePick" data-v="semua" data-i="-1">' + t('drivePick') + '</button></div><div class="row"><button class="btn" data-a="go" data-v="topics">' + t('cancel') + '</button><button class="btn" data-a="saveTopic" data-v="draf">' + t('saveDraft') + '</button><button class="btn pri" data-a="saveTopic" data-v="terbit">' + t('publish') + '</button></div>'
   });
 };
 
@@ -2305,6 +2328,30 @@ function mediaTag(f) {
    11. TINDAKAN
    ===================================================================== */
 function val(el) { return el.dataset.v; }
+/* ---------- pemilih fail Google Drive ---------- */
+var DP = { jenis: 'semua', idx: -1, list: null, busy: false };
+function dpChips() {
+  var box = $('dpChips'); if (!box) return;
+  box.innerHTML = [['semua', 'all'], ['video', 'video'], ['slaid', 'slides'], ['nota', 'materials']].map(function (x) {
+    return '<button type="button" class="chip" data-a="dpJenis" data-v="' + x[0] + '" aria-pressed="' + (DP.jenis === x[0]) + '">' + t(x[1]) + '</button>';
+  }).join('');
+}
+function dpIcon(m) { return m.indexOf('video/') === 0 ? '🎬' : /presentation|powerpoint/.test(m) ? '📊' : m.indexOf('image/') === 0 ? '🖼️' : m.indexOf('audio/') === 0 ? '🎧' : '📄'; }
+function dpCari() {
+  var box = $('dpList'); if (!box) return;
+  var inp = $('dpQ'), q = inp ? inp.value.trim() : '';
+  box.innerHTML = '<p class="muted small">' + t('loading') + '</p>';
+  var mine = DP;
+  call('driveCari', { jenis: DP.jenis, q: q }).then(function (r) {
+    if (mine !== DP || !$('dpList')) return;
+    if (!r.ok) { box.innerHTML = '<p class="banner small">' + h(r.message || t('offline')) + '</p>'; return; }
+    var l = r.data.fail || [];
+    box.innerHTML = l.length ? l.map(function (f) {
+      return '<button type="button" class="btn full dp-row" data-a="dpPilih" data-v="' + h(f.id) + '"><span aria-hidden="true">' + dpIcon(f.mime) + '</span><span class="dp-name" dir="auto">' + h(f.nama) + '</span><small class="muted">' + h(new Date(f.kemas).toLocaleDateString()) + '</small></button>';
+    }).join('') : '<p class="muted">' + t('driveNone') + '</p>';
+  }, function () { if ($('dpList')) $('dpList').innerHTML = '<p class="banner small">' + t('offline') + '</p>'; });
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'dpQ') { e.preventDefault(); dpCari(); } });
 function setTheme(v) { document.documentElement.dataset.theme = v; store.set('wkd_theme2', v); dock(); sweep(); }
 function doLogout() {
   closeAjar(true); siarHenti(); S.known = null;
@@ -2431,6 +2478,29 @@ var A = {
     render();
   },
   stampIcon: function (el) { S.forms.topic.stampIkon = val(el); render(); },
+  drivePick: function (el) {
+    DP = { jenis: el.dataset.v, idx: Number(el.dataset.i), q: '', list: null, busy: false };
+    modal('<h2>' + t('driveTitle') + '</h2><p class="small muted">' + t('driveHint') + '</p>' +
+      '<div class="chips" id="dpChips"></div><div class="row" style="flex-wrap:nowrap"><input id="dpQ" style="flex:1;min-width:0" placeholder="' + t('search') + '" autocomplete="off"><button type="button" class="btn sm pri" data-a="dpCari">' + t('search').replace('…', '') + '</button></div>' +
+      '<div id="dpList" class="dp-list stack tight" aria-live="polite"></div><div class="row"><button class="btn" data-a="close">' + t('close') + '</button></div>');
+    dpChips(); dpCari();
+  },
+  dpJenis: function (el) { DP.jenis = el.dataset.v; dpChips(); dpCari(); },
+  dpCari: function () { dpCari(); },
+  dpPilih: function (el) {
+    if (DP.busy) return; DP.busy = true;
+    var id = el.dataset.v, idx = DP.idx;
+    el.disabled = true;
+    call('driveKongsi', { id: id }).then(function (r) {
+      DP.busy = false;
+      if (!r.ok) { el.disabled = false; return toast(r.message || t('offline'), true); }
+      var f = r.data, tp = S.forms.topic; if (!tp) return closeModal();
+      var it = idx >= 0 ? tp.bahan[idx] : null;
+      if (it) { it.url = f.url; it.isFile = false; if (!String(it.tajuk || '').trim()) it.tajuk = f.nama.replace(/\.[A-Za-z0-9]{2,4}$/, ''); }
+      else tp.bahan.push({ id: uid(), jenis: f.jenis, tajuk: f.nama.replace(/\.[A-Za-z0-9]{2,4}$/, ''), url: f.url, fileId: '', isFile: false });
+      closeModal(); render(); toast(t(f.baruDikongsi ? 'driveShared' : 'driveLinked'));
+    }, function () { DP.busy = false; el.disabled = false; toast(t('offline'), true); });
+  },
   addItem: function (el) { S.forms.topic.bahan.push({ id: uid(), jenis: val(el), tajuk: '', url: '', fileId: '', isFile: el.dataset.fileKind === '1' }); render(); },
   dlEdit: function () {
     S.p.dlEdit = !S.p.dlEdit;
@@ -2445,6 +2515,13 @@ var A = {
   addIX: function () { var f = S.forms.topic; f.ix = f.ix || []; f.ix.push({ mode: 'poll', q: '', o: ['', '', '', ''] }); render(); },
   delIX: function (el) { S.forms.topic.ix.splice(Number(val(el)), 1); render(); },
   ixpType: function (el) { var q = S.forms.topic.ix[Number(val(el))], m = ['poll', 'cloud', 'board']; q.mode = m[(m.indexOf(q.mode) + 1) % 3]; render(); },
+  ytSemak: function (el) {
+    var b = S.forms.topic.bahan[Number(val(el))], id = ytId(b && b.url); if (!id) return;
+    S.p.ytChk = S.p.ytChk || {}; S.p.ytChk[id] = 'wait'; render();
+    call('ytSemak', { id: id }).then(function (r) { S.p.ytChk[id] = r.ok ? ({ ok: 'ok', privat: 'privat', tiada: 'tiada' }[r.data.status] || 'tidak') : 'tidak'; render(); }, function () { S.p.ytChk[id] = 'tidak'; render(); });
+  },
+  mqAns: function (el) { var q = ((S.data.soalanVideo || {})[el.dataset.b] || [])[Number(el.dataset.i)]; if (q) mqSubmit(el, el.dataset.b, Number(el.dataset.i), q.options[Number(el.dataset.n)]); },
+  mqSend: function (el) { var ta = document.getElementById('mq_' + el.dataset.b + '_' + el.dataset.i), v = ta && ta.value.trim(); if (v) mqSubmit(el, el.dataset.b, Number(el.dataset.i), v); },
   addVQ: function (el) { var b = S.forms.topic.bahan[Number(val(el))]; b.sv = b.sv || []; b.sv.push({ t: '', type: 'mcq', q: '', options: ['', '', '', ''], correct: 0, answer: '' }); render(); },
   delVQ: function (el) { var p = val(el).split('.'); S.forms.topic.bahan[Number(p[0])].sv.splice(Number(p[1]), 1); render(); },
   vqType: function (el) { var p = val(el).split('.'), q = S.forms.topic.bahan[Number(p[0])].sv[Number(p[1])]; q.type = q.type === 'mcq' ? 'short' : 'mcq'; render(); },
@@ -2458,9 +2535,9 @@ var A = {
     if (sum(bahan, function (b) { return b.fail && b.fail.size; }) > 20 * 1024 * 1024) return toast(t('totalBig'), true);
     var copy = f, svBad = '';
     bahan.forEach(function (b) {
-      if (b.jenis !== 'video') return;
+      var timed = isTimed(b);
       b.soalan = (b.sv || []).filter(function (q) { return (q.q || '').trim(); }).map(function (q) {
-        var tt = parseTime(q.t);
+        var tt = timed ? parseTime(q.t) : 0;
         if (tt === null) svBad = 'vqBadTime';
         var opts = (q.options || []).map(function (o) { return (o || '').trim(); });
         var o = { t: tt || 0, type: q.type === 'short' ? 'short' : 'mcq', q: q.q.trim() };
@@ -2478,7 +2555,7 @@ var A = {
     var data = {
       id: f.id, clientId: f.clientId, subjek: (f.subjek || '').trim(), tajuk: { bm: f.bm.trim(), en: f.en.trim(), ar: f.ar.trim() }, objektif: lines(f.obj), kelas: f.kelas.slice(),
       status: val(el), stampIkon: f.stampIkon, hariIni: f.hariIni, interaksi: ixList,
-      bahan: bahan.map(function (b) { var o = { id: b.id, jenis: b.jenis, tajuk: b.tajuk, url: (b.url || '').trim(), fileId: b.fileId }; if (b.jenis === 'video') o.soalan = b.soalan || []; if (b.fail) o.fail = b.fail; return o; })
+      bahan: bahan.map(function (b) { var o = { id: b.id, jenis: b.jenis, tajuk: b.tajuk, url: (b.url || '').trim(), fileId: b.fileId }; o.soalan = b.soalan || []; if (b.fail) o.fail = b.fail; return o; })
     };
     S.forms.topic = null;
     go('topics');
@@ -3465,12 +3542,15 @@ document.addEventListener('keydown', function (e) {
    12e. HOMEWORK DAN KEMAJUAN (bar pen)
    ===================================================================== */
 function hwOf(id) { return S.data && (S.data.homework || {})[id]; }
-function videosOf(tpId) { return S.data.bahan.filter(function (b) { return b.topikId === tpId && b.jenis === 'video'; }); }
+function hasQ(b) { return !!((S.data.soalanVideo || {})[b.id] || []).length; }
+/** Video, atau bahan lain yang ada soalan: dikira sebagai tugasan. */
+function videosOf(tpId) { return S.data.bahan.filter(function (b) { return b.topikId === tpId && (b.jenis === 'video' || hasQ(b)); }); }
+var BICON = { nota: '📄', slaid: '🖥️', video: '🎬', game: '🎮' };
 /** Tugasan satu topik: exit ticket yang diterbitkan, dan video jika topik itu homework (sama seperti server). */
 function tasksOf(tp, userId) {
   var D = S.data, out = [];
   videosOf(tp.id).forEach(function (b, i) {
-    out.push({ tab: 'video', id: b.id, label: '🎬 ' + (b.tajuk || t('video') + ' ' + (i + 1)), done: (D.tonton || []).some(function (w) { return w.userId === userId && w.bahanId === b.id; }) });
+    out.push({ tab: b.jenis, id: b.id, label: (BICON[b.jenis] || '📄') + ' ' + (b.tajuk || t(b.jenis === 'slaid' ? 'slides' : b.jenis === 'video' ? 'video' : b.jenis === 'game' ? 'game' : 'materials') + ' ' + (i + 1)), done: (D.tonton || []).some(function (w) { return w.userId === userId && w.bahanId === b.id; }) });
   });
   D.ticket.filter(function (x) { return x.topikId === tp.id && x.status === 'terbit'; }).forEach(function (tk) {
     out.push({ tab: 'exit', id: tk.id, label: '✍️ ' + t(tk.jenis === 'tasmie' ? 'tasmie' : tk.jenis), done: D.jawapan.some(function (j) { return j.userId === userId && j.ticketId === tk.id; }) });
@@ -3561,9 +3641,14 @@ function svDraft(bid) {
     return { t: fmtTime(q.t), type: q.type, q: q.q, options: o, correct: Math.max(0, o.indexOf(q.answer)), answer: q.type === 'short' ? (q.answer || '') : '' };
   });
 }
+function isTimed(b) { return b.jenis === 'video' && !!ytId(b.url); }
+function ytChkText(u) {
+  var r = (S.p.ytChk || {})[ytId(u)];
+  return r ? '<span class="small ' + (r === 'ok' ? 'tone' : 'bad-t') + '" role="status">' + t('ytChk_' + r) + '</span>' : '';
+}
 function svEditor(b, i) {
-  var sv = b.sv || [];
-  return '<div class="vq-box stack tight"><b>🎯 ' + t('vqTitle') + '</b><span class="small muted">' + t('vqHint') + '</span>' + sv.map(function (q, j) {
+  var sv = b.sv || [], timed = isTimed(b);
+  return '<div class="vq-box stack tight"><b>🎯 ' + t(timed ? 'vqTitle' : 'mqTitle') + '</b><span class="small muted">' + t(timed ? 'vqHint' : 'mqHint') + '</span>' + sv.map(function (q, j) {
     var key = i + '.' + j, mcq = q.type !== 'short';
     var body = mcq ? q.options.map(function (o, n) {
       return '<input data-f="topic" data-k="bahan.' + i + '.sv.' + j + '.options.' + n + '" value="' + h(o) + '" maxlength="200" dir="auto" placeholder="' + t('vqOpt') + ' ' + 'ABCDE'.charAt(n) + '" aria-label="' + t('vqOpt') + ' ' + 'ABCDE'.charAt(n) + '">';
@@ -3571,7 +3656,7 @@ function svEditor(b, i) {
       return '<option value="' + n + '"' + (Number(q.correct) === n ? ' selected' : '') + '>' + 'ABCD'.charAt(n) + '</option>';
     }).join('') + '</select></label>'
       : '<input data-f="topic" data-k="bahan.' + i + '.sv.' + j + '.answer" value="' + h(q.answer) + '" maxlength="200" dir="auto" placeholder="' + t('vqKey') + '" aria-label="' + t('vqKey') + '">';
-    return '<div class="vq-item stack tight"><div class="row between"><label class="f vq-t">' + t('vqTime') + '<input data-f="topic" data-k="bahan.' + i + '.sv.' + j + '.t" value="' + h(q.t) + '" inputmode="numeric" placeholder="1:30" maxlength="8"></label>' +
+    return '<div class="vq-item stack tight"><div class="row between">' + (timed ? '<label class="f vq-t">' + t('vqTime') + '<input data-f="topic" data-k="bahan.' + i + '.sv.' + j + '.t" value="' + h(q.t) + '" inputmode="numeric" placeholder="1:30" maxlength="8"></label>' : '<span class="small muted">' + t('mqNo') + ' ' + (j + 1) + '</span>') +
       '<div class="row"><button type="button" class="btn sm" data-a="vqType" data-v="' + key + '">' + (mcq ? t('vqMcq') : t('vqShort')) + ' ⇄</button><button type="button" class="btn sm bad" data-a="delVQ" data-v="' + key + '" aria-label="' + t('del') + '">' + ic('trash', 14) + '</button></div></div>' +
       '<textarea data-f="topic" data-k="bahan.' + i + '.sv.' + j + '.q" dir="auto" maxlength="400" placeholder="' + t('vqQ') + '" aria-label="' + t('vqQ') + '">' + h(q.q) + '</textarea>' + body + '</div>';
   }).join('') + '<button type="button" class="btn sm" data-a="addVQ" data-v="' + i + '">' + t('vqAdd') + '</button></div>';
@@ -3585,17 +3670,42 @@ function ixEditor(f) {
       (x.mode === 'poll' ? x.o.map(function (o, n) { return '<input data-f="topic" data-k="ix.' + i + '.o.' + n + '" value="' + h(o) + '" maxlength="40" dir="auto" placeholder="' + t('ixOpt') + ' ' + 'ABCD'.charAt(n) + '" aria-label="' + t('ixOpt') + ' ' + 'ABCD'.charAt(n) + '">'; }).join('') : '') + '</div>';
   }).join('') + '<button type="button" class="btn sm" data-a="addIX">' + t('ixAddPre') + '</button></div>';
 }
+/** Soalan untuk bahan selain video YouTube (nota fail, pautan, slaid, video Drive): dijawab selepas melihat bahan. */
+function mqPanel(b) {
+  var qs = (S.data.soalanVideo || {})[b.id] || [], ans = myVideoAnswers(b.id), n = qs.filter(function (q, i) { return ans[i]; }).length;
+  if (!qs.length) return '';
+  return '<div class="mq vq-box stack tight" data-bid="' + h(b.id) + '"><b>🎯 ' + t('mqTitle') + '</b><span class="small muted" aria-live="polite">' +
+    (n === qs.length ? '✅ ' + t('mqDone') : t('mqStatus') + ': ' + n + ' / ' + qs.length + ' · ' + t('mqRule')) + '</span>' + qs.map(function (q, i) {
+    var a = ans[i], head = '<p dir="auto"><b>' + (i + 1) + '.</b> ' + h(q.q) + '</p>', at = ' data-b="' + h(b.id) + '" data-i="' + i + '"';
+    if (a) return '<div class="mq-q done">' + head + '<p class="vq-msg ' + (a.b === false ? 'bad' : 'ok') + '" dir="auto">' + (a.b === true ? '✅ ' : a.b === false ? '❌ ' : '📝 ') + h(a.a) + '</p></div>';
+    if (q.type === 'mcq') return '<div class="mq-q">' + head + '<div class="stack tight">' + q.options.map(function (o, k) { return '<button type="button" class="btn full vq-opt" data-a="mqAns"' + at + ' data-n="' + k + '" dir="auto">' + h(o) + '</button>'; }).join('') + '</div></div>';
+    return '<div class="mq-q">' + head + '<textarea id="mq_' + h(b.id) + '_' + i + '" class="vq-ta" dir="auto" maxlength="400" rows="2" aria-label="' + t('vqAnswer') + '"></textarea><button type="button" class="btn pri full" data-a="mqSend"' + at + '>' + t('vqAnswer') + '</button></div>';
+  }).join('') + '</div>';
+}
+function mqSubmit(el, bid, idx, val) {
+  var box = el.closest('.mq'), b = by(S.data.bahan, bid); if (!b) return;
+  Array.prototype.forEach.call(box.querySelectorAll('button,textarea'), function (x) { x.disabled = true; });
+  call('jawabVideo', { bahanId: bid, idx: idx, jawapan: val }).then(function (r) {
+    if (!r.ok) { toast(r.message || t('netErr'), true); Array.prototype.forEach.call(box.querySelectorAll('button,textarea'), function (x) { x.disabled = false; }); return; }
+    var benar = r.data ? r.data.benar : null;
+    APPLY.simpanJawabVideo(S.data, { bahanId: bid, idx: idx, jawapan: val, _topikId: b.topikId, _masa: new Date().toISOString(), _benar: benar });
+    var qs = (S.data.soalanVideo || {})[bid] || [], ans = myVideoAnswers(bid);
+    if (qs.every(function (q, i) { return ans[i]; }) && !vpDone(bid)) { play('cheer'); confetti(box); send('tonton', { bahanId: bid, _topikId: b.topikId }); }
+    else if (benar !== false) play('cheer');
+    render();
+  }, function () { toast(t('netErr'), true); Array.prototype.forEach.call(box.querySelectorAll('button,textarea'), function (x) { x.disabled = false; }); });
+}
 function myVideoAnswers(bid) {
   var r = (S.data.jawabVideo || []).filter(function (x) { return x.userId === S.data.me.id && x.bahanId === bid; })[0];
   return r ? r.jawapan : {};
 }
 function vqReview(tp) {
-  var D = S.data, vids = videosOf(tp.id).filter(function (b) { return (D.soalanVideo || {})[b.id] && D.soalanVideo[b.id].length; });
+  var D = S.data, vids = D.bahan.filter(function (b) { return b.topikId === tp.id && (D.soalanVideo || {})[b.id] && D.soalanVideo[b.id].length; });
   if (!vids.length) return '';
   var students = eligible(tp, '');
   return '<details class="vq-rev"><summary>🎯 ' + t('vqReview') + '</summary>' + vids.map(function (b) {
-    return '<div class="stack tight"><b dir="auto">🎬 ' + h(b.tajuk || t('video')) + '</b>' + D.soalanVideo[b.id].map(function (q, n) {
-      return '<div class="vq-rq"><p dir="auto"><b>' + fmtTime(q.t) + '</b> · ' + h(q.q) + (q.answer ? ' <span class="small muted">(' + h(q.answer) + ')</span>' : '') + '</p>' + students.map(function (u) {
+    return '<div class="stack tight"><b dir="auto">' + (BICON[b.jenis] || '📄') + ' ' + h(b.tajuk || t(b.jenis === 'video' ? 'video' : 'materials')) + '</b>' + D.soalanVideo[b.id].map(function (q, n) {
+      return '<div class="vq-rq"><p dir="auto"><b>' + (isTimed(b) ? fmtTime(q.t) : (n + 1) + '.') + '</b> · ' + h(q.q) + (q.answer ? ' <span class="small muted">(' + h(q.answer) + ')</span>' : '') + '</p>' + students.map(function (u) {
         var r = (D.jawabVideo || []).filter(function (x) { return x.userId === u.id && x.bahanId === b.id; })[0], a = r && r.jawapan[n];
         return '<div class="small row" dir="auto"><span class="grow">' + h(u.nama) + '</span><span>' + (a ? (a.b === true ? '✅ ' : a.b === false ? '❌ ' : '📝 ') + h(a.a) : '<span class="muted">' + t('vqNoAns') + '</span>') + '</span></div>';
       }).join('') + '</div>';
