@@ -526,7 +526,7 @@ var T = {
   vqOpt: ['Pilihan', 'Option', 'خيار'],
   vqRight: ['Jawapan betul', 'Correct answer', 'الإجابة الصحيحة'],
   vqKey: ['Jawapan guru (pilihan, untuk semakan)', 'Teacher answer (optional, for checking)', 'إجابة المعلم (اختياري)'],
-  vqHint: ['Pelajar mesti jawab setiap soalan semasa video berhenti. Video dikira siap selepas habis ditonton dan semua soalan dijawab. Berfungsi untuk video YouTube.', 'Students must answer each question when the video pauses. The video counts as done after it is fully watched and all questions are answered. Works with YouTube videos.', 'يجب على الطالب الإجابة عند توقف الفيديو. يُحتسب الفيديو بعد مشاهدته كاملاً والإجابة عن كل الأسئلة. يعمل مع فيديوهات يوتيوب.'],
+  vqHint: ['Pelajar mesti jawab setiap soalan semasa video berhenti. Pelajar boleh langkau ke soalan seterusnya yang belum dijawab (soalan yang sudah dijawab tidak ditanya semula). Video dikira siap selepas semua soalan dijawab dan video sampai habis. Berfungsi untuk video YouTube.', 'Students must answer each question when the video pauses. The video counts as done after it is fully watched and all questions are answered. Works with YouTube videos.', 'يجب على الطالب الإجابة عند توقف الفيديو. يُحتسب الفيديو بعد مشاهدته كاملاً والإجابة عن كل الأسئلة. يعمل مع فيديوهات يوتيوب.'],
   vqBadTime: ['Masa soalan video tidak sah (contoh 1:30).', 'Invalid question time (example 1:30).', 'وقت السؤال غير صحيح (مثال 1:30).'],
   vqNeedOpts: ['Soalan pilihan perlu sekurang-kurangnya 2 pilihan.', 'A multiple choice question needs at least 2 options.', 'يلزم خياران على الأقل.'],
   vqAnswer: ['Hantar jawapan', 'Submit answer', 'إرسال الإجابة'],
@@ -535,7 +535,8 @@ var T = {
   vqWrongMsg: ['Belum tepat. Jawapan yang betul ialah:', 'Not quite. The correct answer is:', 'غير دقيق. الإجابة الصحيحة هي:'],
   vqSaved: ['Jawapan anda telah dihantar kepada guru.', 'Your answer was sent to your teacher.', 'تم إرسال إجابتك إلى المعلم.'],
   vqStatus: ['Soalan dijawab', 'Questions answered', 'أسئلة تمت الإجابة عنها'],
-  vqRule: ['Tonton sehingga habis. Anda tidak boleh langkau ke hadapan.', 'Watch until the end. You cannot skip ahead.', 'شاهد حتى النهاية. لا يمكنك التخطي للأمام.'],
+  vqRule: ['Anda boleh langkau ke soalan seterusnya yang belum dijawab. Soalan yang sudah dijawab tidak ditanya semula.', 'You can skip ahead to the next unanswered question. Answered questions are not asked again.', 'يمكنك التقدم إلى السؤال التالي غير المُجاب. لا تُعاد الأسئلة المُجابة.'],
+  vqProg: ['Tontonan pelajar (minit terjauh)', 'Student viewing (furthest minute)', 'مشاهدة الطلاب (أبعد دقيقة)'],
   vqDone: ['Video siap ditonton ✅', 'Video completed ✅', 'اكتمل الفيديو ✅'],
   vqLoading: ['Memuatkan video…', 'Loading video…', 'جارٍ تحميل الفيديو…'],
   vqWaitBtn: ['Saya sudah tonton (tunggu', 'I have watched it (wait', 'شاهدت الفيديو (انتظر'],
@@ -3700,11 +3701,11 @@ function myVideoAnswers(bid) {
   return r ? r.jawapan : {};
 }
 function vqReview(tp) {
-  var D = S.data, vids = D.bahan.filter(function (b) { return b.topikId === tp.id && (D.soalanVideo || {})[b.id] && D.soalanVideo[b.id].length; });
+  var D = S.data, vids = D.bahan.filter(function (b) { return b.topikId === tp.id && (isTimed(b) || ((D.soalanVideo || {})[b.id] && D.soalanVideo[b.id].length)); });
   if (!vids.length) return '';
   var students = eligible(tp, '');
   return '<details class="vq-rev"><summary>🎯 ' + t('vqReview') + '</summary>' + vids.map(function (b) {
-    return '<div class="stack tight"><b dir="auto">' + (BICON[b.jenis] || '📄') + ' ' + h(b.tajuk || t(b.jenis === 'video' ? 'video' : 'materials')) + '</b>' + D.soalanVideo[b.id].map(function (q, n) {
+    return '<div class="stack tight"><b dir="auto">' + (BICON[b.jenis] || '📄') + ' ' + h(b.tajuk || t(b.jenis === 'video' ? 'video' : 'materials')) + '</b>' + (isTimed(b) ? '<div class="vq-rq"><p><b>⏱ ' + t('vqProg') + '</b></p>' + students.map(function (u) { var kv = (D.kemajuanVideo || []).filter(function (x) { return x.userId === u.id && x.bahanId === b.id; })[0]; return '<div class="small row" dir="auto"><span class="grow">' + h(u.nama) + '</span><span>' + (kv ? '▶ ' + fmtTime(kv.saat) : '<span class="muted">—</span>') + '</span></div>'; }).join('') + '</div>' : '') + ((D.soalanVideo || {})[b.id] || []).map(function (q, n) {
       return '<div class="vq-rq"><p dir="auto"><b>' + (isTimed(b) ? fmtTime(q.t) : (n + 1) + '.') + '</b> · ' + h(q.q) + (q.answer ? ' <span class="small muted">(' + h(q.answer) + ')</span>' : '') + '</p>' + students.map(function (u) {
         var r = (D.jawabVideo || []).filter(function (x) { return x.userId === u.id && x.bahanId === b.id; })[0], a = r && r.jawapan[n];
         return '<div class="small row" dir="auto"><span class="grow">' + h(u.nama) + '</span><span>' + (a ? (a.b === true ? '✅ ' : a.b === false ? '❌ ' : '📝 ') + h(a.a) : '<span class="muted">' + t('vqNoAns') + '</span>') + '</span></div>';
@@ -3731,6 +3732,15 @@ function vpStatus(box, bid) {
   var el = box.querySelector('.vp-st'); if (!el) return;
   el.textContent = vpDone(bid) ? t('vqDone') : (qs.length ? '🎯 ' + t('vqStatus') + ': ' + n + ' / ' + qs.length + ' · ' : '') + t('vqRule');
 }
+function vpReport(bid, v, force) {
+  var s = Math.floor(v.maxT), now = Date.now();
+  if (s <= v.sent || (!force && now - v.lastSend < 10000)) return;
+  v.lastSend = now; v.sent = s;
+  var D = S.data; D.kemajuanVideo = D.kemajuanVideo || [];
+  var x = D.kemajuanVideo.filter(function (r) { return r.userId === D.me.id && r.bahanId === bid; })[0];
+  if (x) x.saat = s; else D.kemajuanVideo.push({ userId: D.me.id, bahanId: bid, saat: s });
+  call('kemajuanVideo', { bahanId: bid, saat: s }).then(function () {}, function () { v.sent = Math.max(0, s - 1); });
+}
 function mountVideos() {
   if (!S.data || S.data.me.peranan !== 'pelajar') return;
   Array.prototype.forEach.call(document.querySelectorAll('.vp:not([data-m])'), function (box) {
@@ -3739,7 +3749,8 @@ function mountVideos() {
     box.innerHTML = '<div class="vp-box"><div class="vp-yt"></div><div class="vp-q" hidden></div></div><p class="small vp-st" aria-live="polite"></p>';
     vpStatus(box, bid);
     var host = box.querySelector('.vp-yt'), ov = box.querySelector('.vp-q');
-    var v = VPS[bid] = VPS[bid] || { maxT: Number(store.get('wkd_vp_' + S.data.me.id + '_' + bid) || 0) || 0, asking: -1, tm: 0 };
+    var kv0 = (S.data.kemajuanVideo || []).filter(function (x) { return x.userId === S.data.me.id && x.bahanId === bid; })[0];
+    var v = VPS[bid] = VPS[bid] || { maxT: Math.max(Number(store.get('wkd_vp_' + S.data.me.id + '_' + bid) || 0) || 0, kv0 ? kv0.saat : 0), asking: -1, tm: 0, sent: kv0 ? kv0.saat : 0, lastSend: 0 };
     v.asking = -1; clearInterval(v.tm);
     ytLoad().then(function () {
       if (!document.body.contains(box)) return;
@@ -3751,6 +3762,8 @@ function mountVideos() {
         events: {
           onStateChange: function (e) {
             if (e.data === 0) {
+              try { v.maxT = Math.max(v.maxT, pl.getDuration()); } catch (e2) {}
+              vpReport(bid, v, true);
               var k = nextQ(true);
               if (k >= 0) ask(k); else finish();
             }
@@ -3783,7 +3796,7 @@ function mountVideos() {
             if (benar !== false) play('cheer');
             var fb = ov.querySelector('.vq-fb');
             fb.innerHTML = '<p class="vq-msg ' + (benar === false ? 'bad' : 'ok') + '" dir="auto">' + (benar === true ? t('vqRightMsg') : benar === false ? t('vqWrongMsg') + ' <b>' + h(q.answer || '') + '</b>' : t('vqSaved')) + '</p><button type="button" class="btn pri full vq-go">' + t('vqContinue') + '</button>';
-            vpStatus(box, bid);
+            vpStatus(box, bid); vpReport(bid, v, true);
             fb.querySelector('.vq-go').onclick = function () { ov.hidden = true; ov.innerHTML = ''; v.asking = -1; try { pl.playVideo(); } catch (e) {} if (nextQ(true) < 0 && pl.getPlayerState && pl.getPlayerState() === 0) finish(); };
           });
         }
@@ -3797,8 +3810,12 @@ function mountVideos() {
         if (!pl.getCurrentTime || v.asking >= 0) return;
         var cur = pl.getCurrentTime(), done = vpDone(bid);
         if (done) return;
-        if (cur > v.maxT + 2.5) { pl.seekTo(v.maxT, true); return; }
+        var list = qs(), ans = myVideoAnswers(bid), lim = 1e9;
+        if (list.length) { for (var z = 0; z < list.length; z++) if (!ans[z]) { lim = list[z].t; break; } }
+        else lim = v.maxT + 2.5;
+        if (cur > lim + 0.5) { pl.seekTo(lim, true); return; }
         if (cur > v.maxT) { v.maxT = cur; if (Math.floor(cur) % 5 === 0) store.set('wkd_vp_' + S.data.me.id + '_' + bid, Math.floor(cur)); }
+        vpReport(bid, v, false);
         var k = nextQ(false);
         if (k >= 0 && pl.getPlayerState() === 1) ask(k);
       }, 400);
