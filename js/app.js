@@ -219,6 +219,21 @@ var T = {
   answerAll: ['Jawab semua soalan dahulu.', 'Answer every question first.', 'أجب عن جميع الأسئلة أولًا.'],
   'true': ['Betul', 'True', 'صحيح'],
   'false': ['Salah', 'False', 'خطأ'],
+  rwBoard: ['Kad Boarding', 'Boarding Pass', 'بطاقة الصعود'],
+  rwPassenger: ['Penumpang', 'Passenger', 'الراكب'],
+  rwTo: ['Destinasi', 'Destination', 'الوجهة'],
+  rwStamped: ['TELAH DICOP', 'BOARDED', 'تم الختم'],
+  rwFly: ['Terbang ke', 'Flying to', 'نطير إلى'],
+  rwRide: ['Dalam perjalanan ke', 'Riding to', 'في الطريق إلى'],
+  rwArrived: ['Selamat tiba!', 'Arrived!', 'وصلنا!'],
+  rwSkip: ['Langkau ⏭', 'Skip ⏭', 'تخطي ⏭'],
+  rwGift: ['Tahniah! Hadiah untuk anda 🎁', 'Congratulations! A gift for you 🎁', 'مبروك! هدية لك 🎁'],
+  rwScroll: ['Tahniah! Ringkasan yang bagus 📜', 'Congratulations! Great summary 📜', 'مبروك! ملخص رائع 📜'],
+  rwTrophy: ['Tahniah! Piala untuk anda 🏆', 'Congratulations! A trophy for you 🏆', 'مبروك! كأس لك 🏆'],
+  rwMedal_gold: ['Pingat Emas 🥇', 'Gold Medal 🥇', 'ميدالية ذهبية 🥇'],
+  rwMedal_silver: ['Pingat Perak 🥈', 'Silver Medal 🥈', 'ميدالية فضية 🥈'],
+  rwMedal_bronze: ['Pingat Gangsa 🥉', 'Bronze Medal 🥉', 'ميدالية برونزية 🥉'],
+  rwDay: ['Dihantar pada hari ke-{n} selepas guru menerbitkan', 'Submitted on day {n} after the teacher published', 'أُرسل في اليوم {n} بعد نشر المعلم'],
   stampEarned: ['Cop diperoleh!', 'Stamp earned!', 'حصلت على ختم!'],
   close: ['Tutup', 'Close', 'إغلاق'],
   uploadTitle: ['Muat naik hasil kerja', 'Upload your work', 'ارفع عملك'],
@@ -353,6 +368,7 @@ var T = {
   emailRep: ['E-mel laporan', 'Email report', 'إرسال بالبريد'],
   emailed: ['Laporan dihantar ke {e}', 'Report sent to {e}', 'أُرسل التقرير إلى {e}'],
   school: ['Nama guru', 'Teacher name', 'اسم المعلم'],
+  fullName: ['Nama penuh guru (untuk ucapan)', 'Full teacher name (for greeting)', 'الاسم الكامل للمعلم (للتحية)'],
   defLang: ['Bahasa lalai', 'Default language', 'اللغة الافتراضية'],
   repEmail: ['E-mel laporan', 'Report email', 'بريد التقارير'],
   daily: ['Hantar ringkasan harian melalui e-mel', 'Send a daily summary email', 'إرسال ملخص يومي'],
@@ -635,7 +651,8 @@ var NADA = { tap: [[720, 0, .05]], flip: [[430, 0, .07], [640, .06, .09]], win: 
   // Bunyi cop dahulu, kemudian nada mengikut jenis stamp
   s_kuiz: [[150, 0, .14], [523, .16, .12], [659, .26, .12], [784, .36, .25]], s_refleksi: [[150, 0, .14], [659, .16, .3], [880, .34, .45]],
   s_tasmie: [[150, 0, .14], [988, .16, .6], [1319, .2, .6]], s_rumusan: [[150, 0, .14], [784, .16, .1], [988, .26, .1], [1175, .36, .35]],
-  s_guru: [[160, 0, .12], [90, .03, .2], [880, .2, .18], [1175, .34, .3]], s_plane: [[150, 0, .14]], s_train: [[150, 0, .14]] };
+  s_guru: [[160, 0, .12], [90, .03, .2], [880, .2, .18], [1175, .34, .3]], s_plane: [[150, 0, .14]], s_train: [[150, 0, .14]],
+  rw_stamp: [[110, 0, .2], [70, .03, .3]] };
 function beep(jenis) {
   if (!sound.on) return;
   try {
@@ -739,8 +756,55 @@ function loadClip(tk) {
   }).catch(function () { delete clips[tk.id]; });
 }
 function preloadClips() {
+  preloadRewards();
   if (!S.data || !S.data.ticket || !sound.on) return;
   S.data.ticket.forEach(function (tk) { if (tk.soalan && tk.soalan.bunyiId && tk.status === 'terbit') loadClip(tk); });
+}
+/* ---------- ganjaran selepas hantar tiket keluar ---------- */
+var RW_IMG = ['gift1', 'gift2', 'gift3', 'scroll1', 'scroll2', 'scroll3', 'trophy', 'medal-gold', 'medal-silver', 'medal-bronze'];
+function preloadRewards() {
+  if (S.rwPre || !S.data || S.data.me.peranan !== 'pelajar') return;
+  S.rwPre = 1; RW_IMG.forEach(function (n) { var i = new Image(); i.src = 'img/reward/' + n + '.jpg'; });
+}
+/** Hari ke-n selepas guru menerbitkan (hari menerbitkan = hari ke-1). Emas 1-2, Perak 3-4, Gangsa 5+. */
+function medalTier(tk) {
+  var a = new Date(tk.terbit || ''), b = new Date(), n = 1;
+  if (!isNaN(a.getTime())) n = Math.max(1, Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000) + 1);
+  return { n: n, k: n <= 2 ? 'gold' : n <= 4 ? 'silver' : 'bronze' };
+}
+var RW_TRAIN = '<svg viewBox="0 0 420 100" width="330" aria-hidden="true"><g><rect x="6" y="34" width="96" height="46" rx="6" fill="#38bdf8"/><rect x="16" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><rect x="48" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><rect x="108" y="34" width="96" height="46" rx="6" fill="#38bdf8"/><rect x="118" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><rect x="150" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><rect x="210" y="34" width="96" height="46" rx="6" fill="#38bdf8"/><rect x="220" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><rect x="252" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><path d="M312 34h46l34 24v22h-80z" fill="#ef4444"/><rect x="326" y="42" width="26" height="16" rx="3" fill="#fee2e2"/><rect x="312" y="22" width="14" height="14" fill="#475569"/><circle cx="36" cy="84" r="9" fill="#1e293b"/><circle cx="76" cy="84" r="9" fill="#1e293b"/><circle cx="138" cy="84" r="9" fill="#1e293b"/><circle cx="178" cy="84" r="9" fill="#1e293b"/><circle cx="240" cy="84" r="9" fill="#1e293b"/><circle cx="280" cy="84" r="9" fill="#1e293b"/><circle cx="332" cy="84" r="9" fill="#1e293b"/><circle cx="372" cy="84" r="9" fill="#1e293b"/></g></svg>';
+function rewardShow(tk, tp) {
+  var me = S.data.me, tok = S.rw = Date.now(), live = function () { return S.rw === tok && !$('modal').hidden; };
+  var stamp = '<div class="stamp stamp-pop">' + ic(tp.stampIkon, 44) + '<span>' + h(topicTitle(tp)) + '</span></div><h2>' + t('stampEarned') + '</h2>';
+  var img = function (n, c) { return '<img class="' + c + '" src="img/reward/' + n + '.jpg" alt="">'; };
+  var body = '', cls = '', fx = [];
+  if (isPass(tk)) {
+    var plane = tk.jenis === 'plane';
+    cls = 'rw-travel';
+    body = '<div class="rw-stage rw-' + tk.jenis + '" dir="ltr">' +
+      '<div class="rw-pass"><div class="rw-pass-in"><b class="rw-pass-t">' + (plane ? '✈ ' : '🚆 ') + t('rwBoard') + '</b><div class="rw-pass-row"><div><small>' + t('rwPassenger') + '</small><b dir="auto">' + h(me.nama) + '</b></div><div><small>' + t('rwTo') + '</small><b dir="auto">' + h(topicTitle(tp)) + '</b></div></div><div class="rw-slam">' + t('rwStamped') + '</div></div></div>' +
+      '<div class="rw-sail"><div class="rw-stars"></div><span class="rw-cl rw-cl1">☁</span><span class="rw-cl rw-cl2">☁</span><span class="rw-cl rw-cl3">☁</span>' + (plane ? '' : '<div class="rw-hill"></div><div class="rw-rail"></div>') +
+      '<div class="rw-veh">' + (plane ? '<span class="rw-ac">' + ic('plane', 84) + '</span>' : RW_TRAIN) + '</div><p class="rw-cap">' + t(plane ? 'rwFly' : 'rwRide') + ' <b dir="auto">' + h(topicTitle(tp)) + '</b></p></div>' +
+      '<div class="rw-end"><h2>🎉 ' + t('rwArrived') + '</h2>' + stamp + '</div></div>' +
+      '<button type="button" class="btn rw-skip" data-a="rwSkip">' + t('rwSkip') + '</button>';
+    fx = [[1250, function () { beep('rw_stamp'); }], [15000, function () { play('cheer'); confetti($('modal').querySelector('.rw-stage')); }]];
+  } else if (tk.jenis === 'kuiz' || tk.jenis === 'rumusan') {
+    var g = tk.jenis === 'kuiz' ? 'gift' : 'scroll';
+    cls = 'rw-' + g;
+    body = '<div class="rw-card rw-frames">' + img(g + '1', 'rw-f1') + img(g + '2', 'rw-f2') + img(g + '3', 'rw-f3') + '</div><h2 class="rw-late">' + t(g === 'gift' ? 'rwGift' : 'rwScroll') + '</h2><div class="rw-late">' + stamp + '</div>';
+    fx = [[2700, function () { play('cheer'); confetti($('modal').querySelector('.rw-card')); }]];
+  } else if (tk.jenis === 'refleksi') {
+    cls = 'rw-trophy';
+    body = '<div class="rw-card rw-dark">' + img('trophy', 'rw-troph') + '</div><h2>' + t('rwTrophy') + '</h2>' + stamp;
+    fx = [[700, function () { play('cheer'); confetti($('modal').querySelector('.rw-card')); }]];
+  } else {
+    var md = medalTier(tk);
+    cls = 'rw-medalbox';
+    body = '<div class="rw-card rw-light">' + img('medal-' + md.k, 'rw-medal') + '</div><h2>' + t('rwMedal_' + md.k) + '</h2><p class="muted small">' + t('rwDay', { n: md.n }) + '</p>' + stamp;
+    fx = [[1300, function () { play('cheer'); confetti($('modal').querySelector('.rw-card')); }]];
+  }
+  modal('<div class="rw ' + cls + '">' + body + '<button class="btn pri" data-a="close">' + t('close') + '</button></div>');
+  fx.forEach(function (x) { setTimeout(function () { if (live()) { try { x[1](); } catch (e) {} } }, x[0]); });
 }
 function ticketSound(tk) {
   if (!sound.on) return;
@@ -882,7 +946,7 @@ var APPLY = {
     var id = p.userId + '_' + p.topikId + '_guru', top = by(D.topik, p.topikId);
     if (!by(D.stamp, id)) D.stamp.push({ id: id, userId: p.userId, topikId: p.topikId, jenis: 'guru', ikon: top ? top.stampIkon : 'star', masa: p._masa });
   },
-  simpanTetapan: function (D, p) { Object.keys(p).forEach(function (k) { if (k.charAt(0) !== '_') D.tetapan[k] = p[k]; }); },
+  simpanTetapan: function (D, p) { Object.keys(p).forEach(function (k) { if (k.charAt(0) !== '_') D.tetapan[k] = p[k]; }); if (p.namaGuru && D.me.peranan === 'guru') D.me.nama = p.namaGuru; },
   simpanPautan: function (D, p) { D.tetapan.pautanDash = p.senarai; },
   simpanJawabVideo: function (D, p) {
     D.jawabVideo = D.jawabVideo || [];
@@ -2260,13 +2324,14 @@ VIEWS.settings = function (root) {
   var D = S.data, tt = D.tetapan;
   var f = S.forms.set;
   if (!f) f = S.forms.set = {
-    namaSekolah: tt.namaSekolah, bahasa: tt.bahasa, emelLaporan: tt.emelLaporan || '', harian: tt.ringkasanHarian === 'ya',
+    namaSekolah: tt.namaSekolah, namaGuru: (D.me.peranan === 'guru' && D.me.nama) || '', bahasa: tt.bahasa, emelLaporan: tt.emelLaporan || '', harian: tt.ringkasanHarian === 'ya',
     web: tt.langkahWeb !== 'tidak', pilih: tt.butangPilih !== 'tidak', tajuk: (tt.tajukTasmie || []).join('\n'), pelawat: (tt.pelawat || []).join('\n'), tr: tt.tasmieRakan === 'ya', kelasBaru: '', q: ''
   };
   var students = D.pelajar.filter(function (u) { return !f.q || (u.nama + ' ' + u.email).toLowerCase().indexOf(f.q.toLowerCase()) >= 0; })
     .sort(function (a, b) { return a.nama.localeCompare(b.nama); });
   layout(root, 'settings|' + lang, '<h1>' + t('settings') + '</h1><div data-r="main" class="stack"></div><div data-r="classes"></div><div class="card solid stack"><h2>' + t('accounts') + '</h2><input type="search" data-f="set" data-k="q" placeholder="' + t('search') + '" aria-label="' + t('search') + '" value="' + h(f.q) + '"><div data-r="students"></div></div>', {
     main: '<div class="card solid stack"><label class="f">' + t('school') + '<input data-f="set" data-k="namaSekolah" value="' + h(f.namaSekolah) + '" maxlength="120"></label>' +
+      '<label class="f">' + t('fullName') + '<input data-f="set" data-k="namaGuru" value="' + h(f.namaGuru) + '" maxlength="80"></label>' +
       '<div class="two"><label class="f">' + t('defLang') + '<select data-f="set" data-k="bahasa">' + options([['bm', 'Bahasa Melayu'], ['en', 'English'], ['ar', 'العربية']], f.bahasa) + '</select></label>' +
       '<label class="f">' + t('repEmail') + '<input type="email" data-f="set" data-k="emelLaporan" value="' + h(f.emelLaporan) + '"></label></div>' +
       '<label class="check"><input type="checkbox" data-f="set" data-k="harian"' + (f.harian ? ' checked' : '') + '>' + t('daily') + '</label>' +
@@ -2368,6 +2433,7 @@ var A = {
   tab: function (el) { S.p.tab = val(el); render(); },
   menu: function () { var s = $('side'); drawer(!s.classList.contains('open')); },
   close: closeModal,
+  rwSkip: function (el) { var r = el.closest('.rw'); if (r) { r.classList.add('skip'); } S.rw = 0; play('cheer'); confetti($('modal').querySelector('.rw-stage')); },
   yes: function () { var fn = S.confirm; closeModal(); if (fn) fn(); },
   lang: function (el) {
     if (!isGuru() || val(el) === lang) return;
@@ -2425,7 +2491,7 @@ var A = {
     if (SP.s && SP.s.k === 'tiket' && SP.s.tkId === tk.id && SP.s.qid) { SP.pick[SP.s.sid + SP.s.qid] = tkRingkas(tk, j) || '✓'; siarJadual(0); }
     ticketSound(tk);
     if (tp.objektif.length) toast(t('waitReview'));
-    modal('<div class="stack" style="align-items:center;text-align:center"><div class="stamp stamp-pop">' + ic(tp.stampIkon, 44) + '<span>' + h(topicTitle(tp)) + '</span></div><h2>' + t('stampEarned') + '</h2><button class="btn pri" data-a="close">' + t('close') + '</button></div>');
+    rewardShow(tk, tp);
   },
   sendWork: function (el) {
     var id = val(el), f = S.forms['work_' + id], url = (f.url || '').trim();
@@ -2789,7 +2855,7 @@ var A = {
     if (f.emelLaporan && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.emelLaporan.trim())) return toast(t('repEmail') + ' ✗', true);
     var tsAll = {}, tsCur = S.data.tetapan.tasmieSubjek || {};
     subjectNames(S.data.topik).forEach(function (n) { var k = tsKey(n); var l = f[k] !== undefined ? lines(f[k]) : (tsCur[n] || []); if (l.length) tsAll[n] = l; });
-    send('simpanTetapan', { namaSekolah: f.namaSekolah.trim(), bahasa: f.bahasa, emelLaporan: f.emelLaporan.trim(), ringkasanHarian: f.harian ? 'ya' : 'tidak', langkahWeb: f.web ? 'ya' : 'tidak', butangPilih: f.pilih ? 'ya' : 'tidak', pelawat: emails, tajukTasmie: lines(f.tajuk), tasmieRakan: f.tr ? 'ya' : 'tidak', tasmieSubjek: tsAll });
+    send('simpanTetapan', { namaSekolah: f.namaSekolah.trim(), namaGuru: (f.namaGuru || '').trim(), bahasa: f.bahasa, emelLaporan: f.emelLaporan.trim(), ringkasanHarian: f.harian ? 'ya' : 'tidak', langkahWeb: f.web ? 'ya' : 'tidak', butangPilih: f.pilih ? 'ya' : 'tidak', pelawat: emails, tajukTasmie: lines(f.tajuk), tasmieRakan: f.tr ? 'ya' : 'tidak', tasmieSubjek: tsAll });
     var app = $('app'); app.__sig = null; render();
   },
   saveNames: function (el) {

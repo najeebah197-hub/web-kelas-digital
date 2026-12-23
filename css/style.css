@@ -665,3 +665,61 @@ body.rail .dock{inset-inline-start:auto;inset-inline-end:8px;bottom:12px}
 .dp-row .dp-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .bad-t{color:#dc2626;font-weight:600}.mq-q{display:grid;gap:8px;padding:10px 0;border-top:1px solid rgba(128,128,160,.25)}.mq-q.done{opacity:.92}
+
+/* ---------- ganjaran tiket keluar ---------- */
+.rw{display:grid;gap:12px;justify-items:center;text-align:center;width:100%}
+.rw .btn{justify-self:center}
+.rw-card{position:relative;width:min(340px,86vw);border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.rw-light{background:#fff}.rw-dark{background:#000}
+.rw-frames{aspect-ratio:436/640;background:#f3e9d6}
+.rw-scroll .rw-frames{aspect-ratio:436/660;background:#d9c29a}
+.rw-frames img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rw-f1{animation:rwF1 2.8s both,rwShake .5s .1s 2}
+.rw-f2{opacity:0;animation:rwF2 2.8s both}
+.rw-f3{animation:rwF3 2.8s both}
+@keyframes rwF1{0%,46%{opacity:1}47%,100%{opacity:0}}
+@keyframes rwF2{0%,46%{opacity:0}47%,90%{opacity:1}100%{opacity:0}}
+@keyframes rwF3{0%,90%{opacity:0}100%{opacity:1}}
+@keyframes rwShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) scale(1.03)}75%{transform:rotate(3deg) scale(1.03)}}
+.rw-late{animation:rwLate .6s 2.7s both}
+@keyframes rwLate{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rw-troph{display:block;width:100%;animation:rwPop 1s cubic-bezier(.2,1.4,.3,1) both,rwFloat 3s 1s ease-in-out infinite}
+@keyframes rwPop{from{opacity:0;transform:scale(.2) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes rwFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.rw-medal{display:block;width:100%;transform-origin:50% 0;animation:rwDrop 1.6s cubic-bezier(.3,1.3,.4,1) both}
+@keyframes rwDrop{0%{opacity:0;transform:translateY(-110%) rotate(10deg)}45%{opacity:1;transform:translateY(0) rotate(-7deg)}65%{transform:rotate(4deg)}82%{transform:rotate(-2deg)}100%{transform:none}}
+.rw-stage{position:relative;width:min(560px,100%);height:330px;border-radius:18px;overflow:hidden;background:linear-gradient(#1e1b4b,#4c1d95 60%,#7c3aed);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.rw-pass,.rw-sail{position:absolute;inset:0;opacity:0;visibility:hidden}
+.rw-pass{display:flex;align-items:center;justify-content:center;animation:rwPass 4.6s both}
+@keyframes rwPass{0%{opacity:0;visibility:visible;transform:translateY(30px)}10%,88%{opacity:1;visibility:visible;transform:none}100%{opacity:0;visibility:hidden;transform:translateY(-20px)}}
+.rw-pass-in{position:relative;width:min(400px,90%);padding:16px 18px 62px;border-radius:14px;background:linear-gradient(135deg,#fde68a,#fbbf24);color:#3b2a00;text-align:left;box-shadow:0 8px 26px rgba(0,0,0,.4)}
+.rw-pass-t{display:block;font-size:15px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.rw-pass-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rw-pass-row small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.rw-pass-row b{font-size:17px;overflow-wrap:anywhere}
+.rw-slam{position:absolute;right:14px;bottom:12px;padding:6px 12px;border:4px double #b91c1c;border-radius:10px;color:#b91c1c;font-weight:800;letter-spacing:.08em;font-size:20px;transform:rotate(-12deg);opacity:0;animation:rwSlam .4s 1.2s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes rwSlam{from{opacity:0;transform:rotate(-30deg) scale(3.2)}60%{opacity:1}to{opacity:.92;transform:rotate(-12deg) scale(1)}}
+.rw-sail{animation:rwSailBox 10.4s 4.6s both}
+@keyframes rwSailBox{0%{opacity:0;visibility:visible}4%,96%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+.rw-stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 18%,#fff,transparent),radial-gradient(2px 2px at 40% 10%,#fff,transparent),radial-gradient(2px 2px at 70% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 26% 34%,#fff,transparent)}
+.rw-cl{position:absolute;color:rgba(255,255,255,.55);font-size:46px;animation:rwDrift 9s linear infinite}
+.rw-cl1{top:14%;left:60%}.rw-cl2{top:34%;left:20%;animation-duration:12s;font-size:34px}.rw-cl3{top:56%;left:85%;animation-duration:7s;font-size:56px}
+@keyframes rwDrift{from{transform:translateX(0)}to{transform:translateX(-620px)}}
+.rw-veh{position:absolute;top:34%;left:-40%;color:#fff;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));animation:rwFly 10s 4.7s linear both}
+.rw-ac{display:inline-block;transform:rotate(90deg)}
+.rw-ac svg{fill:#fff;stroke:none}
+@keyframes rwFly{from{left:-40%;transform:translateY(20px)}50%{transform:translateY(-14px)}to{left:105%;transform:translateY(10px)}}
+.rw-train .rw-veh{top:50%;animation-name:rwRun}
+@keyframes rwRun{from{left:-70%}to{left:105%}}
+.rw-hill{position:absolute;left:0;right:0;bottom:46px;height:90px;background:radial-gradient(120px 70px at 20% 100%,#312e81 98%,transparent),radial-gradient(160px 90px at 65% 100%,#3730a3 98%,transparent);background-size:360px 100%;animation:rwHill 6s linear infinite}
+@keyframes rwHill{to{background-position:-360px 0}}
+.rw-rail{position:absolute;left:0;right:0;bottom:36px;height:10px;background:repeating-linear-gradient(90deg,#94a3b8 0 18px,#475569 18px 26px);animation:rwHill 1.2s linear infinite}
+.rw-cap{position:absolute;left:0;right:0;bottom:8px;margin:0;color:#fff;font-size:15px}
+.rw-end{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:8px;color:#fff;animation:rwEnd .7s 15s both}
+.rw-end .stamp-pop{animation:rwEnd .7s 15.2s both}
+@keyframes rwEnd{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.rw-skip{animation:rwSkipHide .2s 15s both}
+@keyframes rwSkipHide{to{opacity:0;visibility:hidden}}
+.rw.skip .rw-pass,.rw.skip .rw-sail,.rw.skip .rw-skip{display:none!important}
+.rw.skip .rw-end,.rw.skip .rw-end .stamp-pop{animation:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.rw-skip{display:none}.rw-end{opacity:1}}
