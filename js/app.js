@@ -219,6 +219,8 @@ var T = {
   answerAll: ['Jawab semua soalan dahulu.', 'Answer every question first.', 'أجب عن جميع الأسئلة أولًا.'],
   'true': ['Betul', 'True', 'صحيح'],
   'false': ['Salah', 'False', 'خطأ'],
+  rwChecking: ['Menyemak jawapan anda…', 'Checking your answers…', 'جارٍ تصحيح إجاباتك…'],
+  rwSad: ['Ada jawapan yang salah. Tak mengapa, semak dan cuba lagi!', 'Some answers were wrong. That is okay, review and try again!', 'بعض الإجابات خاطئة. لا بأس، راجع وحاول مرة أخرى!'],
   rwBoard: ['Kad Boarding', 'Boarding Pass', 'بطاقة الصعود'],
   rwPassenger: ['Penumpang', 'Passenger', 'الراكب'],
   rwTo: ['Destinasi', 'Destination', 'الوجهة'],
@@ -583,7 +585,8 @@ var T = {
   dlEdit: ['Sunting pautan', 'Edit links', 'تعديل الروابط'],
   dlName: ['Nama / topik', 'Name / topic', 'الاسم / الموضوع'],
   dlUrl: ['Pautan atau kod embed (https)', 'Link or embed code (https)', 'رابط أو كود التضمين (https)'],
-  dlHint: ['Tampal pautan Sway, Google Slides, Canva, YouTube atau mana-mana laman. Untuk Sway: Share → Embed → salin kod. Sehingga 4 pautan.', 'Paste a Sway, Google Slides, Canva, YouTube or any web link. For Sway: Share → Embed → copy the code. Up to 4 links.', 'الصق رابط Sway أو Google Slides أو Canva أو يوتيوب أو أي موقع. لـ Sway: مشاركة ← تضمين ← انسخ الكود. حتى 4 روابط.'],
+  dlAdd: ['Tambah pautan', 'Add link', 'إضافة رابط'],
+  dlHint: ['Tampal pautan Sway, Google Slides, Canva, YouTube atau mana-mana laman. Untuk Sway: Share → Embed → salin kod. Sehingga 20 pautan.', 'Paste a Sway, Google Slides, Canva, YouTube or any web link. For Sway: Share → Embed → copy the code. Up to 20 links.', 'الصق رابط Sway أو Google Slides أو Canva أو يوتيوب أو أي موقع. لـ Sway: مشاركة ← تضمين ← انسخ الكود. حتى 20 رابطا.'],
   dlEmpty: ['Belum ada pautan. Tekan “Sunting pautan” untuk menambah.', 'No links yet. Press “Edit links” to add.', 'لا توجد روابط بعد. اضغط «تعديل الروابط» للإضافة.'],
   netErr: ['Sambungan bermasalah. Akan dicuba lagi.', 'Connection problem. Will retry.', 'مشكلة في الاتصال. ستتم إعادة المحاولة.']
 };
@@ -652,7 +655,8 @@ var NADA = { tap: [[720, 0, .05]], flip: [[430, 0, .07], [640, .06, .09]], win: 
   s_kuiz: [[150, 0, .14], [523, .16, .12], [659, .26, .12], [784, .36, .25]], s_refleksi: [[150, 0, .14], [659, .16, .3], [880, .34, .45]],
   s_tasmie: [[150, 0, .14], [988, .16, .6], [1319, .2, .6]], s_rumusan: [[150, 0, .14], [784, .16, .1], [988, .26, .1], [1175, .36, .35]],
   s_guru: [[160, 0, .12], [90, .03, .2], [880, .2, .18], [1175, .34, .3]], s_plane: [[150, 0, .14]], s_train: [[150, 0, .14]],
-  rw_stamp: [[110, 0, .2], [70, .03, .3]] };
+  rw_stamp: [[110, 0, .2], [70, .03, .3]],
+  rw_sad: [[392, 0, .25], [330, .25, .25], [262, .5, .25], [196, .75, .6]] };
 function beep(jenis) {
   if (!sound.on) return;
   try {
@@ -773,7 +777,7 @@ function medalTier(tk) {
   return { n: n, k: n <= 2 ? 'gold' : n <= 4 ? 'silver' : 'bronze' };
 }
 var RW_TRAIN = '<svg viewBox="0 0 420 100" width="330" aria-hidden="true"><g><rect x="6" y="34" width="96" height="46" rx="6" fill="#38bdf8"/><rect x="16" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><rect x="48" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><rect x="108" y="34" width="96" height="46" rx="6" fill="#38bdf8"/><rect x="118" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><rect x="150" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><rect x="210" y="34" width="96" height="46" rx="6" fill="#38bdf8"/><rect x="220" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><rect x="252" y="42" width="24" height="18" rx="3" fill="#e0f2fe"/><path d="M312 34h46l34 24v22h-80z" fill="#ef4444"/><rect x="326" y="42" width="26" height="16" rx="3" fill="#fee2e2"/><rect x="312" y="22" width="14" height="14" fill="#475569"/><circle cx="36" cy="84" r="9" fill="#1e293b"/><circle cx="76" cy="84" r="9" fill="#1e293b"/><circle cx="138" cy="84" r="9" fill="#1e293b"/><circle cx="178" cy="84" r="9" fill="#1e293b"/><circle cx="240" cy="84" r="9" fill="#1e293b"/><circle cx="280" cy="84" r="9" fill="#1e293b"/><circle cx="332" cy="84" r="9" fill="#1e293b"/><circle cx="372" cy="84" r="9" fill="#1e293b"/></g></svg>';
-function rewardShow(tk, tp) {
+function rewardShow(tk, tp, res) {
   var me = S.data.me, tok = S.rw = Date.now(), live = function () { return S.rw === tok && !$('modal').hidden; };
   var stamp = '<div class="stamp stamp-pop">' + ic(tp.stampIkon, 44) + '<span>' + h(topicTitle(tp)) + '</span></div><h2>' + t('stampEarned') + '</h2>';
   var img = function (n, c) { return '<img class="' + c + '" src="img/reward/' + n + '.jpg" alt="">'; };
@@ -788,6 +792,10 @@ function rewardShow(tk, tp) {
       '<div class="rw-end"><h2>🎉 ' + t('rwArrived') + '</h2>' + stamp + '</div></div>' +
       '<button type="button" class="btn rw-skip" data-a="rwSkip">' + t('rwSkip') + '</button>';
     fx = [[1250, function () { beep('rw_stamp'); }], [15000, function () { play('cheer'); confetti($('modal').querySelector('.rw-stage')); }]];
+  } else if (tk.jenis === 'kuiz' && res && res.penuh > 0 && res.markah < res.penuh) {
+    cls = 'rw-sadbox';
+    body = '<div class="rw-card rw-sad"><div class="rw-emoji">😢</div></div><h2>' + t('rwSad') + '</h2><p class="muted small">' + t('score', { a: res.markah, b: res.penuh }) + '</p>' + stamp;
+    fx = [[250, function () { beep('rw_sad'); }]];
   } else if (tk.jenis === 'kuiz' || tk.jenis === 'rumusan') {
     var g = tk.jenis === 'kuiz' ? 'gift' : 'scroll';
     cls = 'rw-' + g;
@@ -1036,6 +1044,12 @@ function terimaJawapan(p, r) {
     toast(t('score', { a: j.markah, b: j.penuh }));
     var me = by(S.data.kedudukan, S.data.me.id);
     if (me) me.mata += j.markah;
+    var w = S.rwWait;
+    if (w && w.tk.id === j.ticketId) {
+      S.rwWait = null;
+      if (!(j.penuh > 0 && j.markah < j.penuh)) ticketSound(w.tk);
+      rewardShow(w.tk, w.tp, j);
+    }
   }
   render();
 }
@@ -1233,7 +1247,7 @@ function endSession(code) {
 var NAV = {
   pelajar: [['home', 'home', 'home'], ['pautan', 'link', 'dlTitle'], ['tasmieku', 'mic', 'tasmie'], ['passport', 'award', 'passport'], ['records', 'list', 'records'], ['ranks', 'trophy', 'leaderboard']],
   guru: [['dash', 'home', 'dashboard'], ['pautan', 'link', 'dlTitle'], ['topics', 'book', 'topics'], ['builder', 'ticket', 'tickets'], ['tasmie', 'mic', 'tasmie'], ['review', 'check', 'review'], ['reports', 'chart', 'reports'], ['settings', 'gear', 'settings']],
-  pelawat: [['topics', 'book', 'topics'], ['reports', 'chart', 'reports']]
+  pelawat: [['dash', 'home', 'dashboard'], ['topics', 'book', 'topics'], ['review', 'check', 'review'], ['reports', 'chart', 'reports']]
 };
 var PARENT = { topic: { pelajar: 'home', guru: 'topics', pelawat: 'topics' }, edit: { guru: 'topics' } };
 
@@ -1720,11 +1734,11 @@ function dashLinks() {
   var body;
   if (guru && S.p.dlEdit) {
     var f = S.forms.dl = S.forms.dl || { rows: [] };
-    body = '<div class="card solid stack"><p class="small muted">' + t('dlHint') + '</p>' + [0, 1, 2, 3].map(function (i) {
-      var r = f.rows[i] || (f.rows[i] = { tajuk: '', url: '' });
+    body = '<div class="card solid stack"><p class="small muted">' + t('dlHint') + '</p>' + f.rows.map(function (r, i) {
       return '<div class="dl-edit"><input data-f="dl" data-k="rows.' + i + '.tajuk" value="' + h(r.tajuk) + '" maxlength="60" dir="auto" placeholder="' + t('dlName') + '" aria-label="' + t('dlName') + ' ' + (i + 1) + '">' +
-        '<input data-f="dl" data-k="rows.' + i + '.url" value="' + h(r.url) + '" dir="ltr" placeholder="' + t('dlUrl') + '" aria-label="' + t('dlUrl') + ' ' + (i + 1) + '"></div>';
-    }).join('') + '<div class="row"><button type="button" class="btn pri" data-a="dlSave">' + t('save') + '</button><button type="button" class="btn" data-a="dlEdit">' + t('cancel') + '</button></div></div>';
+        '<input data-f="dl" data-k="rows.' + i + '.url" value="' + h(r.url) + '" dir="ltr" placeholder="' + t('dlUrl') + '" aria-label="' + t('dlUrl') + ' ' + (i + 1) + '">' +
+        '<button type="button" class="btn sm danger" data-a="dlDel" data-v="' + i + '" aria-label="' + t('del') + '">🗑</button></div>';
+    }).join('') + (f.rows.length < 20 ? '<button type="button" class="btn" data-a="dlAdd">➕ ' + t('dlAdd') + '</button>' : '') + '<div class="row"><button type="button" class="btn pri" data-a="dlSave">' + t('save') + '</button><button type="button" class="btn" data-a="dlEdit">' + t('cancel') + '</button></div></div>';
   } else if (!L.length) body = '<p class="muted">' + t('dlEmpty') + '</p>';
   else body = '<div class="dl-grid">' + L.map(function (x) {
     return '<div class="card solid stack tight dl-card"><div class="row between"><b dir="auto">' + h(x.tajuk || '') + '</b><a class="btn sm" target="_blank" rel="noopener" href="' + h(x.url) + '">' + t('openNew') + '</a></div>' + frameFor(x.url, 'frame dl-frame') + '</div>';
@@ -1851,8 +1865,8 @@ VIEWS.dash = function (root) {
   });
   var todayStamps = D.stamp.filter(function (s) { return ymd(s.masa) === ymd(); }).length;
   layout(root, 'dash|' + lang, '<div data-r="a"></div>', {
-    a: '<div class="stack" style="gap:20px">' + hello() + '<div class="row between"><div><h1>' + t('todayDash') + '</h1><p class="muted">' + t('todayTopic') + ': <b>' + h(today ? topicTitle(today) : '-') + '</b></p></div>' +
-      '<div class="row">' + (today ? '<button class="btn gold ajar-btn" data-a="ajar" data-v="' + h(today.id) + '">▶ ' + t('teach') + '</button>' : '') + '' + (S.data.tetapan.butangPilih === 'tidak' ? '' : '<button class="btn" data-a="pkBuka">🎯 ' + t('pickName') + '</button>') + '<button class="btn" data-a="go" data-v="tasmie">' + ic('mic') + t('recordTasmie') + '</button><button class="btn pri" data-a="newTopic">' + ic('plus') + t('addTopic') + '</button></div></div>' +
+    a: '<div class="stack" style="gap:20px">' + banner() + hello() + '<div class="row between"><div><h1>' + t('todayDash') + '</h1><p class="muted">' + t('todayTopic') + ': <b>' + h(today ? topicTitle(today) : '-') + '</b></p></div>' +
+      (role() !== 'guru' ? '' : '<div class="row">' + (today ? '<button class="btn gold ajar-btn" data-a="ajar" data-v="' + h(today.id) + '">▶ ' + t('teach') + '</button>' : '') + '' + (S.data.tetapan.butangPilih === 'tidak' ? '' : '<button class="btn" data-a="pkBuka">🎯 ' + t('pickName') + '</button>') + '<button class="btn" data-a="go" data-v="tasmie">' + ic('mic') + t('recordTasmie') + '</button><button class="btn pri" data-a="newTopic">' + ic('plus') + t('addTopic') + '</button></div>') + '</div>' +
       '<div class="stats">' +
       stat(t('activeStudents'), (D.aktifHariIni || []).length, t('ofStudents', { n: activeStudents('').length })) +
       stat(t('ticketsSent'), (students.length - missing.length) + ' / ' + students.length, today ? topicTitle(today) : '', 'tone') +
@@ -2190,9 +2204,9 @@ VIEWS.review = function (root) {
     detail = '<div class="card solid stack"><div class="row between"><h2>' + h(u ? u.nama : '-') + '</h2>' + workBadge(k.status) + '</div><p class="small muted">' + h(topicTitle(tp)) + ' · ' + ymd(k.masa) + '</p>' +
       '<p style="overflow-wrap:anywhere"><b>' + h(k.nama) + '</b></p>' + (!k.fileId && k.url ? '<div class="pv-slot" data-pv="' + h(k.url) + '"></div>' : '') + '<div class="row">' + (k.fileId ? '<button class="btn" data-a="file" data-j="kerja" data-v="' + h(k.id) + '">' + t('previewFile') + '</button>'
         : urlOk(k.url) ? '<a class="btn" target="_blank" rel="noopener" href="' + h(k.url) + '">' + t('openNew') + '</a>' : '') + '</div>' +
-      '<label class="f">' + t('teacherNote') + '<textarea data-f="review" data-k="ulasan" maxlength="1000">' + h(f.ulasan) + '</textarea></label>' +
+      (role() !== 'guru' ? '' : '<label class="f">' + t('teacherNote') + '<textarea data-f="review" data-k="ulasan" maxlength="1000">' + h(f.ulasan) + '</textarea></label>' +
       '<div class="row"><button class="btn ok" data-a="mark" data-v="diterima">' + t('accept') + '</button><button class="btn gold" data-a="mark" data-v="baiki">' + t('fix') + '</button>' +
-      '<button class="btn" data-a="award"' + (has || !tp ? ' disabled' : '') + '>' + ic('award') + t('award') + (has ? ' ✓' : '') + '</button></div></div>';
+      '<button class="btn" data-a="award"' + (has || !tp ? ' disabled' : '') + '>' + ic('award') + t('award') + (has ? ' ✓' : '') + '</button></div>') + '</div>';
   }
   var mode = f.tab || (f.tab = 'kerja');
   var tabs = '<div class="chips">' + [['kerja', t('myWork')], ['jawapan', t('answersTab')], ['lampu', '🚦 ' + t('lampu')]].map(function (x) {
@@ -2202,7 +2216,7 @@ VIEWS.review = function (root) {
   tabs = '<div class="row between">' + tabs + '</div>';
   if (mode === 'jawapan') return reviewAnswers(root, f, tabs);
   if (mode === 'lampu') return reviewLampu(root, f, tabs);
-  layout(root, 'review|' + lang, '<h1>' + t('review') + '</h1>' + tabs + '<div class="split"><div class="card solid stack"><div data-r="filters"></div><div data-r="list" style="max-height:56vh;overflow:auto"></div></div><div data-r="detail"></div></div>', {
+  layout(root, 'review|' + lang, banner() + '<h1>' + t('review') + '</h1>' + tabs + '<div class="split"><div class="card solid stack"><div data-r="filters"></div><div data-r="list" style="max-height:56vh;overflow:auto"></div></div><div data-r="detail"></div></div>', {
     filters: '<div class="stack tight"><div class="chips">' + [['menunggu', t('waiting')], ['diterima', t('accepted')], ['baiki', t('fix')], ['all', t('all')]].map(function (x) {
       return '<button class="chip" data-a="filter" data-v="' + x[0] + '" aria-pressed="' + (f.filter === x[0]) + '">' + x[1] + '</button>';
     }).join('') + '</div><select data-f="review" data-k="kelas" aria-label="' + t('cls') + '">' + classOpts(f.kelas) + '</select></div>',
@@ -2241,7 +2255,7 @@ function reviewAnswers(root, f, tabs) {
         '<label class="f">' + t('teacherNote') + '<textarea data-f="review" data-k="nota" maxlength="1000">' + h(f.nota) + '</textarea></label>' + objBox +
         '<div><button class="btn pri" data-a="checkAnswer">' + t('markCheck') + '</button></div></div>') + '</div>';
   }
-  layout(root, 'reviewA|' + lang, '<h1>' + t('review') + '</h1><div data-r="tabs"></div><div class="split"><div class="card solid stack"><div data-r="filters"></div><div data-r="list" style="max-height:56vh;overflow:auto"></div></div><div data-r="detail"></div></div>', {
+  layout(root, 'reviewA|' + lang, banner() + '<h1>' + t('review') + '</h1><div data-r="tabs"></div><div class="split"><div class="card solid stack"><div data-r="filters"></div><div data-r="list" style="max-height:56vh;overflow:auto"></div></div><div data-r="detail"></div></div>', {
     tabs: tabs,
     filters: '<div class="stack tight"><div class="chips">' + [['belum', t('unchecked')], ['sudah', t('checked')], ['all', t('all')]].map(function (x) {
       return '<button class="chip" data-a="ansState" data-v="' + x[0] + '" aria-pressed="' + (state === x[0]) + '">' + x[1] + '</button>';
@@ -2489,9 +2503,10 @@ var A = {
     if (fail) data.fail = fail;
     send('hantar', data);
     if (SP.s && SP.s.k === 'tiket' && SP.s.tkId === tk.id && SP.s.qid) { SP.pick[SP.s.sid + SP.s.qid] = tkRingkas(tk, j) || '✓'; siarJadual(0); }
-    ticketSound(tk);
+    var auto = tk.jenis === 'kuiz' && (tk.soalan.senarai || []).length;
+    if (!auto) ticketSound(tk);
     if (tp.objektif.length) toast(t('waitReview'));
-    rewardShow(tk, tp);
+    if (auto) { S.rwWait = { tk: tk, tp: tp }; toast(t('rwChecking')); } else rewardShow(tk, tp);   // kuiz bermarkah: tunggu keputusan server
   },
   sendWork: function (el) {
     var id = val(el), f = S.forms['work_' + id], url = (f.url || '').trim();
@@ -2571,9 +2586,15 @@ var A = {
   addItem: function (el) { S.forms.topic.bahan.push({ id: uid(), jenis: val(el), tajuk: '', url: '', fileId: '', isFile: el.dataset.fileKind === '1' }); render(); },
   dlEdit: function () {
     S.p.dlEdit = !S.p.dlEdit;
-    if (S.p.dlEdit) S.forms.dl = { rows: [0, 1, 2, 3].map(function (i) { var x = (S.data.tetapan.pautanDash || [])[i] || {}; return { tajuk: x.tajuk || '', url: x.url || '' }; }) };
+    if (S.p.dlEdit) {
+      var rows = (S.data.tetapan.pautanDash || []).map(function (x) { return { tajuk: (x && x.tajuk) || '', url: (x && x.url) || '' }; });
+      if (!rows.length) rows.push({ tajuk: '', url: '' });
+      S.forms.dl = { rows: rows };
+    }
     render();
   },
+  dlAdd: function () { var f = S.forms.dl; if (f && f.rows.length < 20) f.rows.push({ tajuk: '', url: '' }); render(); },
+  dlDel: function (el) { var f = S.forms.dl; if (f) { f.rows.splice(Number(val(el)), 1); if (!f.rows.length) f.rows.push({ tajuk: '', url: '' }); } render(); },
   dlSave: function () {
     var rows = ((S.forms.dl || {}).rows || []).map(function (r) { return { tajuk: (r.tajuk || '').trim(), url: cleanUrl(r.url) }; }).filter(function (r) { return r.url; });
     if (rows.some(function (r) { return !/^https:\/\/[^\s"'<>]+$/i.test(r.url); })) return toast(t('needFile'), true);
@@ -4050,7 +4071,7 @@ function reviewLampu(root, f, tabs) {
       }).join('') + '</ul></article>';
   }).join('');
   var sum_ = Object.keys(score).sort(function (a, b) { return score[b][0] - score[a][0]; });
-  layout(root, 'reviewL|' + lang, '<h1>' + t('review') + '</h1><div data-r="tabs"></div><div data-r="filters"></div><div data-r="sum"></div><div data-r="cards" class="grid"></div>', {
+  layout(root, 'reviewL|' + lang, banner() + '<h1>' + t('review') + '</h1><div data-r="tabs"></div><div data-r="filters"></div><div data-r="sum"></div><div data-r="cards" class="grid"></div>', {
     tabs: tabs,
     filters: '<div class="card solid two"><select data-f="review" data-k="topik" aria-label="' + t('topic') + '">' + options(sorted().map(function (x) { return [x.id, topicTitle(x)]; }), f.topik || '', t('topic') + ': ' + t('all')) + '</select>' +
       '<select data-f="review" data-k="kelas" aria-label="' + t('cls') + '">' + classOpts(f.kelas) + '</select></div>',

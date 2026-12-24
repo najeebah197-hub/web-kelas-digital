@@ -723,3 +723,7 @@ body.rail .dock{inset-inline-start:auto;inset-inline-end:8px;bottom:12px}
 .rw.skip .rw-pass,.rw.skip .rw-sail,.rw.skip .rw-skip{display:none!important}
 .rw.skip .rw-end,.rw.skip .rw-end .stamp-pop{animation:none;opacity:1}
 @media (prefers-reduced-motion:reduce){.rw-skip{display:none}.rw-end{opacity:1}}
+
+.rw-sad{background:linear-gradient(#e0e7ff,#c7d2fe);aspect-ratio:1;display:grid;place-items:center}
+.rw-emoji{font-size:130px;line-height:1;animation:rwSadIn 1.1s cubic-bezier(.3,1.3,.4,1) both,rwFloat 3s 1.1s ease-in-out infinite}
+@keyframes rwSadIn{0%{opacity:0;transform:translateY(-120px) scale(.5)}60%{opacity:1;transform:translateY(8px) rotate(-8deg)}80%{transform:rotate(6deg)}100%{transform:none}}
