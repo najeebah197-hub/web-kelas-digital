@@ -361,7 +361,7 @@ var T = {
   accept: ['Terima', 'Accept', 'قبول'],
   award: ['Anugerahkan cop', 'Award stamp', 'منح ختم'],
   chooseItem: ['Pilih satu hasil kerja.', 'Choose an item.', 'اختر عملًا.'],
-  tabRancang: ['Pelan Mengajar', 'Teaching Plan', 'برنامج التدريس'],
+  tabRancang: ['Pelan Mengajar', 'Lesson Plan', 'برنامج التدريس'],
   tabProgram: ['Program Kerja', 'Scheme of Work', 'برنامج العمل'],
   visitorName: ['Pelawat', 'Visitor', 'زائر'],
   lwTab: ['Pelawat', 'Visitors', 'الزائرون'],
@@ -378,6 +378,8 @@ var T = {
   dkOpenHint: ['Tekan kad untuk buka, zum dan edit.', 'Click a card to open, zoom and edit.', 'اضغطي على البطاقة لفتحها وتكبيرها وتعديلها.'],
   dkOther: ['Peperiksaan / cuti / catatan', 'Exam / holiday / note', 'اختبار / إجازة / ملاحظة'],
   dkEditedMark: ['disunting', 'edited', 'معدَّل'],
+  dkWeekAll: ['Semua', 'All', 'الكل'],
+  dkNoWeek: ['Tiada minggu', 'No week', 'بلا أسبوع'],
   dkPeriodNo: ['Sesi', 'Period', 'الحصة'],
   dkAddLesson: ['Tambah lesson', 'Add lesson', 'إضافة درس'],
   dkDelLesson: ['Padam lesson ini', 'Delete this lesson', 'حذف هذا الدرس'],
@@ -4950,7 +4952,7 @@ function init() {
    DOKUMEN GURU: Pelan Mengajar (برنامج التدريس) dan Program Kerja (برنامج العمل)
    Fail apa-apa jenis disimpan seperti asal. Borang Word boleh diisi automatik daripada Program Kerja.
    ===================================================================== */
-var DK = { openL: {}, cache: {}, sel: { rancang: '', program: '' }, ed: {}, ak: {}, topics: null, topicsKey: '', busy: false };
+var DK = { wk: {}, openL: {}, cache: {}, sel: { rancang: '', program: '' }, ed: {}, ak: {}, topics: null, topicsKey: '', busy: false };
 var DK_DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 function dkList(jenis) { return (S.data.dokumen || []).filter(function (x) { return x.jenis === jenis; }).sort(function (a, b) { return a.masa < b.masa ? 1 : -1; }); }
 function dkKind(d) {
@@ -5010,6 +5012,24 @@ function dkEdits(id) { var e = DK.ed[id] || {}; return Object.keys(e).map(functi
 function dkFieldVal(id, f, tbl) {
   var e = (DK.ed[id] || {})[tbl + '|' + f.row + '|' + f.cell];
   return e ? e.lines.join('\n') : f.lines.join('\n');
+}
+function dkLessonWeek(id, L) {
+  var f = L.fields.filter(function (z) { return z.nlabel === 'الأسبوع'; })[0];
+  return f ? String(dkFieldVal(id, f, L.tbl)).replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x660; }).replace(/\D/g, '') : '';
+}
+function dkFolders(id, c) {
+  var ls = c.an.lessons, cnt = {}, keys = [];
+  ls.forEach(function (L) { var w = dkLessonWeek(id, L); if (!(w in cnt)) { cnt[w] = 0; keys.push(w); } cnt[w]++; });
+  keys.sort(function (a, b) { return (a === '' ? 1e9 : +a) - (b === '' ? 1e9 : +b); });
+  var sel = DK.wk[id];
+  if (sel === undefined) { var cw = DK.topics && DOKUMEN.currentWeek(DK.topics); sel = cw && cnt[cw.minggu] ? cw.minggu : '*'; }
+  if (sel !== '*' && !(sel in cnt)) sel = '*';
+  var html = '<div class="dk-folders" role="group" aria-label="' + t('dkWeek') + '">' +
+    ['*'].concat(keys).map(function (k) {
+      var n = k === '*' ? ls.length : cnt[k], lab = k === '*' ? t('dkWeekAll') : k === '' ? t('dkNoWeek') : t('dkWeek') + ' ' + k;
+      return '<button type="button" class="btn dk-folder' + (sel === k ? ' on' : '') + '" aria-pressed="' + (sel === k) + '" data-a="dkWeek" data-v="' + h(id) + '" data-w="' + h(k) + '">' + (sel === k ? '📂' : '📁') + ' ' + h(lab) + ' <span class="chip">' + n + '</span></button>';
+    }).join('') + '</div>';
+  return { html: html, sel: sel };
 }
 function dkLessonCard(id, L, i) {
   var g = function (n) { var f = L.fields.filter(function (z) { return z.nlabel === n; })[0]; return f ? dkFieldVal(id, f, L.tbl).replace(/\s+/g, ' ').trim() : ''; };
@@ -5081,7 +5101,8 @@ function dkDetail(jenis, id) {
       (n && guru ? '<span class="small gold">' + t('dkEdited') + '</span>' : '') + '</div>' + (guru ? '<p class="small muted">' + t('dkEditHint') + '</p>' : '');
     var many = c.an.lessons.length > 1, op = DK.openL[id], L0 = op !== undefined ? c.an.lessons[op] : null;
     if (L0) { L0.canDel = many; return bar + '<div class="row"><button class="btn" data-a="dkClose" data-v="' + h(id) + '">' + ic('back', 16) + t('dkBack') + '</button></div>' + dkLessonHtml(id, L0, op, guru); }
-    return bar + '<p class="small muted">' + t('dkOpenHint') + '</p><div class="dk-strip">' + c.an.lessons.map(function (L, i) { return dkLessonCard(id, L, i); }).join('') + '</div>';
+    var fo = dkFolders(id, c);
+    return bar + fo.html + '<p class="small muted">' + t('dkOpenHint') + '</p><div class="dk-strip">' + c.an.lessons.map(function (L, i) { return fo.sel === '*' || dkLessonWeek(id, L) === fo.sel ? dkLessonCard(id, L, i) : ''; }).join('') + '</div>';
   }
   bar = '<div class="row dk-bar">' + down + '</div>';
   if (c.kind === 'docx' && c.an.topics.length) return bar + dkProgramHtml(c);
@@ -5172,13 +5193,18 @@ VIEWS.lawatan = function (root) {
 };
 function dkActions() {
   A.dkLesson = function (el) { DK.openL[val(el)] = Number(el.dataset.l); render(); window.scrollTo(0, 0); };
-  A.dkClose = function (el) { delete DK.openL[val(el)]; render(); };
+  A.dkWeek = function (el) { DK.wk[val(el)] = el.dataset.w; render(); };
+  A.dkClose = function (el) {
+    var id = val(el), c = DK.cache[id], L = c && c.an && c.an.lessons[DK.openL[id]];
+    if (L) DK.wk[id] = dkLessonWeek(id, L);
+    delete DK.openL[id]; render();
+  };
   A.dkAddLesson = function (el) {
     var id = val(el), c = DK.cache[id]; if (!c || !c.u8 || DK.busy || role() !== 'guru') return;
     DK.busy = true;
     var ed = dkEdits(id), base = ed.length ? DOKUMEN.buildDocx(c.u8, ed) : Promise.resolve(c.u8);
     base.then(function (u) { return DOKUMEN.addLesson(u); }).then(function (u) { c.u8 = u; return DOKUMEN.analyse(u); }).then(function (an) {
-      c.an = an; c.dirty = true; DK.ed[id] = {}; DK.busy = false; DK.openL[id] = an.lessons.length - 1; toast(t('dkLessonAdded')); render(); window.scrollTo(0, 0);
+      c.an = an; c.dirty = true; DK.ed[id] = {}; DK.busy = false; DK.openL[id] = an.lessons.length - 1; DK.wk[id] = dkLessonWeek(id, an.lessons[an.lessons.length - 1]); toast(t('dkLessonAdded')); render(); window.scrollTo(0, 0);
     }).catch(function () { DK.busy = false; toast(t('dkErr'), true); });
   };
   A.dkDelLesson = function (el) {
