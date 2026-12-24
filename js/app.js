@@ -361,6 +361,36 @@ var T = {
   accept: ['Terima', 'Accept', 'قبول'],
   award: ['Anugerahkan cop', 'Award stamp', 'منح ختم'],
   chooseItem: ['Pilih satu hasil kerja.', 'Choose an item.', 'اختر عملًا.'],
+  tabRancang: ['Pelan Mengajar', 'Teaching Plan', 'برنامج التدريس'],
+  tabProgram: ['Program Kerja', 'Work Program', 'برنامج العمل'],
+  visitorName: ['Guru Pelawat', 'Visiting Teacher', 'معلم زائر'],
+  dkUpload: ['Muat naik fail', 'Upload file', 'رفع ملف'],
+  dkEmptyG: ['Belum ada fail. Muat naik fail Word, Excel, PDF atau lain-lain; fail kekal seperti asal.', 'No files yet. Upload Word, Excel, PDF or any file; files stay exactly as they are.', 'لا توجد ملفات بعد. ارفع ملف Word أو Excel أو PDF أو غيرها؛ تبقى الملفات كما هي.'],
+  dkEmptyV: ['Belum ada fail.', 'No files yet.', 'لا توجد ملفات بعد.'],
+  dkOpen: ['Buka', 'Open', 'فتح'],
+  dkDown: ['Muat turun', 'Download', 'تنزيل'],
+  dkDownEdit: ['Muat turun Word (disunting)', 'Download Word (edited)', 'تنزيل Word (بعد التعديل)'],
+  dkSave: ['Simpan ke fail', 'Save to file', 'حفظ في الملف'],
+  dkSaved: ['Disimpan.', 'Saved.', 'تم الحفظ.'],
+  dkDelAsk: ['Padam fail ini?', 'Delete this file?', 'حذف هذا الملف؟'],
+  dkLesson: ['Pelajaran {n}', 'Lesson {n}', 'الدرس {n}'],
+  dkAuto: ['Isi automatik daripada Program Kerja', 'Auto-fill from Work Program', 'تعبئة تلقائية من برنامج العمل'],
+  dkPick: ['— pilih topik —', '— choose a topic —', '— اختر الموضوع —'],
+  dkNoProg: ['Muat naik fail Program Kerja (Word) untuk isi automatik.', 'Upload a Work Program (Word) file to auto-fill.', 'ارفع ملف برنامج العمل (Word) للتعبئة التلقائية.'],
+  dkWeekNow: ['Minggu semasa', 'Current week', 'الأسبوع الحالي'],
+  dkNoPrev: ['Tiada pratonton untuk jenis fail ini. Muat turun untuk membukanya.', 'No preview for this file type. Download to open it.', 'لا توجد معاينة لهذا النوع. نزّله لفتحه.'],
+  dkLoading: ['Memuatkan fail…', 'Loading file…', 'جارٍ تحميل الملف…'],
+  dkBig: ['Fail melebihi 30 MB.', 'File is over 30 MB.', 'الملف أكبر من 30 ميغابايت.'],
+  dkUploading: ['Memuat naik…', 'Uploading…', 'جارٍ الرفع…'],
+  dkUploaded: ['Fail dimuat naik.', 'File uploaded.', 'تم رفع الملف.'],
+  dkWeek: ['Minggu', 'Week', 'الأسبوع'],
+  dkDates: ['Tarikh', 'Dates', 'التاريخ'],
+  dkTopic: ['Topik', 'Topic', 'الموضوع'],
+  dkObj: ['Objektif', 'Objectives', 'الأغراض'],
+  dkFilled: ['Diisi: {t}', 'Filled: {t}', 'تمت التعبئة: {t}'],
+  dkEdited: ['Ada perubahan yang belum disimpan.', 'You have unsaved changes.', 'توجد تعديلات غير محفوظة.'],
+  dkEditHint: ['Fon dan jadual asal kekal. Hanya medan yang anda ubah ditulis semula.', 'Original fonts and tables are kept. Only fields you change are rewritten.', 'تبقى الخطوط والجداول كما هي. تُعاد كتابة الحقول المعدّلة فقط.'],
+  dkErr: ['Fail tidak dapat dibuka.', 'The file could not be opened.', 'تعذر فتح الملف.'],
   viewOnly: ['Mod paparan sahaja (guru pelawat). Tiada perubahan boleh dibuat.', 'View-only mode (visiting teacher). No changes can be made.', 'وضع العرض فقط (معلم زائر).'],
   marksTab: ['Markah', 'Marks', 'الدرجات'],
   subsTab: ['Penghantaran', 'Submissions', 'الإرسال'],
@@ -594,6 +624,7 @@ var lang = BOOT.bahasa || store.get('wkd_sbahasa', '') || 'bm';
 /** Bahasa ikut pilihan guru (tetapan sekolah). Pelajar tidak boleh mengubahnya. */
 function applyLang() {
   var b = S.data && S.data.tetapan.bahasa;
+  if (S.data && S.data.me.peranan === 'pelawat') { var pl = store.get('wkd_plang', ''); if (LANGS.indexOf(pl) >= 0) b = pl; }
   if (b && LANGS.indexOf(b) >= 0) { lang = b; store.set('wkd_sbahasa', b); }
 }
 function isGuru() { return !!(typeof S !== 'undefined' && S.data && S.data.me.peranan === 'guru'); }
@@ -639,7 +670,9 @@ var P = {
   moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
   heart: '<path d="M12 21C5 16 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.500 4.500 0 0 1 9 2.500C21 12 19 16 12 21z"/>',
   flag: '<path d="M5 22V3h12l-2 4 2 4H5"/>',
-  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
 };
 var STAMPS = ['star', 'moon', 'book', 'heart', 'flag', 'award'];
 function ic(n, size) {
@@ -1143,7 +1176,7 @@ function badge() {
 }
 
 function langSwitch() {
-  if (!isGuru()) return '';
+  if (!isGuru() && !(S.data && S.data.me.peranan === 'pelawat')) return '';
   return '<div class="lang" role="group" aria-label="Language">' + LANGS.map(function (l) {
     return '<button type="button" data-a="lang" data-v="' + l + '" aria-pressed="' + (l === lang) + '">' + l.toUpperCase() + '</button>';
   }).join('') + '</div>';
@@ -1246,12 +1279,16 @@ function endSession(code) {
    ===================================================================== */
 var NAV = {
   pelajar: [['home', 'home', 'home'], ['pautan', 'link', 'dlTitle'], ['tasmieku', 'mic', 'tasmie'], ['passport', 'award', 'passport'], ['records', 'list', 'records'], ['ranks', 'trophy', 'leaderboard']],
-  guru: [['dash', 'home', 'dashboard'], ['pautan', 'link', 'dlTitle'], ['topics', 'book', 'topics'], ['builder', 'ticket', 'tickets'], ['tasmie', 'mic', 'tasmie'], ['review', 'check', 'review'], ['reports', 'chart', 'reports'], ['settings', 'gear', 'settings']],
-  pelawat: [['dash', 'home', 'dashboard'], ['topics', 'book', 'topics'], ['review', 'check', 'review'], ['reports', 'chart', 'reports']]
+  guru: [['dash', 'home', 'dashboard'], ['pautan', 'link', 'dlTitle'], ['topics', 'book', 'topics'], ['builder', 'ticket', 'tickets'], ['rancang', 'doc', 'tabRancang'], ['program', 'cal', 'tabProgram'], ['tasmie', 'mic', 'tasmie'], ['review', 'check', 'review'], ['reports', 'chart', 'reports'], ['settings', 'gear', 'settings']],
+  pelawat: [['dash', 'home', 'dashboard'], ['pautan', 'link', 'dlTitle'], ['topics', 'book', 'topics'], ['rancang', 'doc', 'tabRancang'], ['program', 'cal', 'tabProgram'], ['review', 'check', 'review'], ['reports', 'chart', 'reports']]
 };
 var PARENT = { topic: { pelajar: 'home', guru: 'topics', pelawat: 'topics' }, edit: { guru: 'topics' } };
 
 function role() { return S.data.me.peranan; }
+/** Guru pelawat: nama ikut bahasa; e-mel dalaman bagi log masuk ID tidak dipaparkan. */
+function idVisitor() { return S.data.me.peranan === 'pelawat' && /@id\.kelas$/.test(S.data.me.email || ''); }
+function myName() { var m = S.data.me; return m.peranan === 'pelawat' ? t('visitorName') : (m.nama || m.email); }
+function myEmail() { return idVisitor() ? '' : S.data.me.email; }
 function navButtons(short) {
   var r = role(), cur = PARENT[S.view] ? PARENT[S.view][r] : S.view;
   return NAV[r].map(function (n) {
@@ -1294,7 +1331,7 @@ function render(soft) {
   }
   if (staff) {
     paint($('side'), brand() + navButtons() + '<span class="grow"></span>' +
-      '<div class="card small" style="margin-top:8px;padding:10px"><b>' + h(S.data.me.nama || S.data.me.email) + '</b><div style="overflow-wrap:anywhere;opacity:.75">' + h(S.data.me.email) + '</div></div>');
+      '<div class="card small" style="margin-top:8px;padding:10px"><b>' + h(myName()) + '</b><div style="overflow-wrap:anywhere;opacity:.75">' + h(myEmail()) + '</div></div>');
   } else {
     paint($('brand'), brand());
     paint($('nav'), navButtons());
@@ -1746,7 +1783,7 @@ function dashLinks() {
   return '<section class="stack"><div class="row between"><h2>🔗 ' + t('dlTitle') + '</h2>' + (guru && !S.p.dlEdit ? '<button type="button" class="btn sm" data-a="dlEdit">✏️ ' + t('dlEdit') + '</button>' : '') + '</div>' + body + '</section>';
 }
 function hello() {
-  return LOGO + '<div class="hello card solid"><b><span data-greet>' + greetText() + '</span>' + (lang === 'ar' ? '، ' : ', ') + '<span dir="auto">' + h(S.data.me.nama) + '</span></b><span class="num" data-clock>' + clockText() + '</span></div>' + solatBox();
+  return LOGO + '<div class="hello card solid"><b><span data-greet>' + greetText() + '</span>' + (lang === 'ar' ? '، ' : ', ') + '<span dir="auto">' + h(myName()) + '</span></b><span class="num" data-clock>' + clockText() + '</span></div>' + solatBox();
 }
 setInterval(function () {
   Array.prototype.forEach.call(document.querySelectorAll('[data-clock]'), function (el) { el.textContent = clockText(); });
@@ -2450,6 +2487,7 @@ var A = {
   rwSkip: function (el) { var r = el.closest('.rw'); if (r) { r.classList.add('skip'); } S.rw = 0; play('cheer'); confetti($('modal').querySelector('.rw-stage')); },
   yes: function () { var fn = S.confirm; closeModal(); if (fn) fn(); },
   lang: function (el) {
+    if (S.data && S.data.me.peranan === 'pelawat' && LANGS.indexOf(val(el)) >= 0) { store.set('wkd_plang', val(el)); render(); return; }
     if (!isGuru() || val(el) === lang) return;
     if (S.forms.set) S.forms.set.bahasa = val(el);
     send('simpanTetapan', { bahasa: val(el) });
@@ -2973,6 +3011,7 @@ document.addEventListener('change', function (e) {
   var el = e.target;
   if (el.dataset && el.dataset.tsup) return tsUpload(el);
   if (el.dataset && el.dataset.bank) return bankFile(el);
+  if (el.id === 'dkFile') return;
   if (el.type === 'file' && el.files && el.files[0]) {
     var name = el.dataset.file, bi = el.dataset.bfile;
     var target = bi !== undefined ? S.forms.topic.bahan[Number(bi)] : name.indexOf('ans_') === 0 ? answerForm(name.slice(4)) : name === 'bunyi' ? S.forms.ticket : S.forms[name];
@@ -4862,6 +4901,219 @@ function init() {
   if (snap && snap.email === email && snap.data.me.peranan !== 'baru') { S.data = snap.data; start(); }
   refresh().then(pump);
 }
+/* =====================================================================
+   DOKUMEN GURU: Pelan Mengajar (برنامج التدريس) dan Program Kerja (برنامج العمل)
+   Fail apa-apa jenis disimpan seperti asal. Borang Word boleh diisi automatik daripada Program Kerja.
+   ===================================================================== */
+var DK = { cache: {}, sel: { rancang: '', program: '' }, ed: {}, topics: null, topicsKey: '', busy: false };
+var DK_DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+function dkList(jenis) { return (S.data.dokumen || []).filter(function (x) { return x.jenis === jenis; }).sort(function (a, b) { return a.masa < b.masa ? 1 : -1; }); }
+function dkKind(d) {
+  var n = String(d.nama || '').toLowerCase();
+  if (/\.docx$/.test(n)) return 'docx';
+  if (/\.xlsx$/.test(n)) return 'xlsx';
+  if (/\.pdf$/.test(n) || d.mime === 'application/pdf') return 'pdf';
+  if (/\.(png|jpe?g|gif|webp)$/.test(n) || /^image\//.test(d.mime || '')) return 'img';
+  return 'lain';
+}
+function dkEmoji(k, nama) { return k === 'docx' || /\.docx?$/i.test(nama) ? '📝' : k === 'xlsx' || /\.xlsx?$|\.csv$/i.test(nama) ? '📊' : k === 'pdf' ? '📕' : k === 'img' ? '🖼️' : /\.pptx?$/i.test(nama) ? '📽️' : '📄'; }
+function dkSize(n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function dkSaveAs(u8, nama, mime) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([u8], { type: mime || 'application/octet-stream' }));
+  a.download = nama; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+}
+function dkLoad(id) {
+  var c = DK.cache[id];
+  if (c) return c.p || Promise.resolve(c);
+  var meta = by(S.data.dokumen, id);
+  if (!meta) return Promise.resolve(null);
+  c = DK.cache[id] = { state: 'loading', kind: dkKind(meta), meta: meta };
+  c.p = call('ambilDokumen', { id: id }).then(function (r) {
+    if (!r.ok) throw new Error(r.message || t('dkErr'));
+    c.u8 = DOKUMEN.fromB64(r.data.data);
+    if (c.kind === 'docx') return DOKUMEN.analyse(c.u8).then(function (an) { c.an = an; });
+    if (c.kind === 'xlsx') return DOKUMEN.xlsxHtml(c.u8).then(function (hh) { c.html = hh; });
+    if (c.kind === 'pdf' || c.kind === 'img') c.url = URL.createObjectURL(new Blob([c.u8], { type: c.kind === 'pdf' ? 'application/pdf' : (meta.mime || 'image/png') }));
+  }).then(function () { c.state = 'ok'; return c; }, function (e) { c.state = 'err'; c.err = e && e.message || t('dkErr'); return c; })
+    .then(function (x) { delete c.p; render(); return x; });
+  return c.p;
+}
+/** Muat semua Program Kerja (Word) sekali untuk senarai topik isi automatik dan minggu semasa. */
+function dkEnsureTopics() {
+  var progs = dkList('program').filter(function (d) { return dkKind(d) === 'docx'; }), key = progs.map(function (d) { return d.id + d.masa; }).join();
+  if (DK.topicsKey === key && DK.topics) return;
+  if (DK.loadingKey === key) return;
+  DK.loadingKey = key;
+  Promise.all(progs.map(function (d) { return dkLoad(d.id); })).then(function (cs) {
+    var all = [];
+    cs.forEach(function (c, i) { if (c && c.an) c.an.topics.forEach(function (x) { var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.docNama = progs[i].nama; all.push(y); }); });
+    DK.topics = all; DK.topicsKey = key; DK.loadingKey = ''; render();
+  });
+}
+function dkWeekChip() {
+  if (!DK.topics || !DK.topics.length) return '';
+  var w = DOKUMEN.currentWeek(DK.topics);
+  return w ? '<span class="chip dk-week" aria-live="polite">📅 ' + t('dkWeekNow') + ': <b>' + h(w.minggu) + '</b> <span class="muted" dir="auto">(' + h(w.dari) + ' – ' + h(w.ke) + ')</span></span>' : '';
+}
+function dkEdits(id) { var e = DK.ed[id] || {}; return Object.keys(e).map(function (k) { return e[k]; }); }
+function dkFieldVal(id, f, tbl) {
+  var e = (DK.ed[id] || {})[tbl + '|' + f.row + '|' + f.cell];
+  return e ? e.lines.join('\n') : f.lines.join('\n');
+}
+function dkLessonHtml(id, L, i, guru) {
+  var get = function (n) { return L.fields.filter(function (f) { return f.nlabel === n; })[0]; };
+  var wk = get('الأسبوع'), dy = get('اليوم'), dt = get('التاريخ المسيحي');
+  var head = [wk && dkFieldVal(id, wk, L.tbl) ? t('dkWeek') + ' ' + dkFieldVal(id, wk, L.tbl) : '', dy && dkFieldVal(id, dy, L.tbl), dt && dkFieldVal(id, dt, L.tbl)].filter(Boolean).join(' · ');
+  var longs = { 'الموضوع': 1, 'عناصر الموضوع': 1, 'الغرض الخاص': 1, 'الإجراء': 1, 'النشاط': 1, 'الوسائل التعلمية': 1, 'تطبيق السلوك المحمودة': 1, 'التقييم الذاتي': 1 };
+  var auto = '';
+  if (guru) {
+    var tp = DK.topics || [];
+    auto = '<label class="f dk-auto-l">' + t('dkAuto') + (tp.length ? '<select class="dk-auto" data-doc="' + h(id) + '" data-l="' + i + '" aria-label="' + t('dkAuto') + '"><option value="">' + t('dkPick') + '</option>' +
+      tp.map(function (x, k) { return '<option value="' + k + '">' + h((x.minggu ? x.minggu + ' · ' : '') + x.topik) + (x.periode ? ' — ' + h(x.periode) : '') + '</option>'; }).join('') + '</select>'
+      : '<span class="small muted">' + t('dkNoProg') + '</span>') + '</label>';
+  }
+  var fields = L.fields.map(function (f) {
+    var v = dkFieldVal(id, f, L.tbl), full = longs[f.nlabel] || v.indexOf('\n') >= 0 || v.length > 40;
+    var inner = guru
+      ? '<textarea class="dk-in" data-doc="' + h(id) + '" data-dk="' + L.tbl + '|' + f.row + '|' + f.cell + '" data-n="' + h(f.nlabel) + '" rows="' + Math.min(10, Math.max(1, v.split('\n').length + (full ? 1 : 0))) + '" dir="auto">' + h(v) + '</textarea>'
+      : '<div class="dk-v" dir="auto">' + (h(v) || '<span class="muted">—</span>') + '</div>';
+    return '<label class="f dk-f' + (full ? ' dk-full' : '') + '"><span dir="auto">' + h(f.label) + '</span>' + inner + '</label>';
+  }).join('');
+  return '<section class="card solid stack dk-lesson"><div class="row between"><h3>' + t('dkLesson', { n: i + 1 }) + '</h3><span class="small muted" dir="auto">' + h(head) + '</span></div>' + auto + '<div class="dk-grid">' + fields + '</div></section>';
+}
+function dkProgramHtml(c) {
+  var cur = DOKUMEN.currentWeek(c.an.topics), per = '', out = '';
+  c.an.topics.forEach(function (x) {
+    if (x.periode !== per) { if (per !== '' || out) out += '</tbody></table></div>'; per = x.periode; out += '<h3 dir="auto">' + h(per || '') + '</h3><div class="dc-wrap"><table class="dc-tbl dk-prog"><thead><tr><th>' + t('dkWeek') + '</th><th>' + t('dkDates') + '</th><th>' + t('dkTopic') + '</th><th>' + t('dkObj') + '</th></tr></thead><tbody>'; }
+    var now = cur && cur.minggu === x.minggu;
+    out += '<tr' + (now ? ' class="dk-now"' : '') + '><td>' + h(x.minggu) + '</td><td dir="auto">' + h(x.dari) + (x.ke ? ' – ' + h(x.ke) : '') + '</td><td dir="auto"><b>' + h(x.topik) + '</b></td><td dir="auto"><ul>' + x.objektif.map(function (o) { return '<li>' + h(o) + '</li>'; }).join('') + '</ul></td></tr>';
+  });
+  return out + '</tbody></table></div>';
+}
+function dkDetail(jenis, id) {
+  var guru = role() === 'guru', c = DK.cache[id];
+  if (!c || c.state === 'loading') return '<p class="muted">⏳ ' + t('dkLoading') + '</p>';
+  if (c.state === 'err') return '<p class="empty">' + h(c.err) + '</p>';
+  var meta = by(S.data.dokumen, id) || c.meta, bar = '';
+  var n = dkEdits(id).length;
+  var down = '<button class="btn" data-a="dkDown" data-v="' + h(id) + '">' + ic('download', 16) + (n ? t('dkDownEdit') : t('dkDown')) + '</button>';
+  if (c.kind === 'docx' && c.an.lessons.length) {
+    bar = '<div class="row dk-bar">' + down + (guru ? '<button class="btn pri" data-a="dkSave" data-v="' + h(id) + '"' + (n ? '' : ' disabled') + '>' + t('dkSave') + '</button>' : '') +
+      (n && guru ? '<span class="small gold">' + t('dkEdited') + '</span>' : '') + '</div>' + (guru ? '<p class="small muted">' + t('dkEditHint') + '</p>' : '');
+    return bar + '<div class="stack">' + c.an.lessons.map(function (L, i) { return dkLessonHtml(id, L, i, guru); }).join('') + '</div>';
+  }
+  bar = '<div class="row dk-bar">' + down + '</div>';
+  if (c.kind === 'docx' && c.an.topics.length) return bar + dkProgramHtml(c);
+  if (c.kind === 'docx') return bar + '<div class="dc-wrap">' + c.an.html + '</div>';
+  if (c.kind === 'xlsx' && c.html) return bar + '<div class="dc-wrap">' + c.html + '</div>';
+  if (c.kind === 'pdf') return bar + '<iframe class="dk-pdf" title="' + h(meta.nama) + '" src="' + h(c.url) + '"></iframe>';
+  if (c.kind === 'img') return bar + '<img class="dk-img" alt="' + h(meta.nama) + '" src="' + h(c.url) + '">';
+  return bar + '<p class="muted">' + t('dkNoPrev') + '</p>';
+}
+function dkView(jenis, root) {
+  var guru = role() === 'guru', list = dkList(jenis), sel = DK.sel[jenis];
+  if (!sel || !by(list, sel)) sel = DK.sel[jenis] = list.length ? list[0].id : '';
+  if (sel && !DK.cache[sel]) dkLoad(sel);
+  dkEnsureTopics();
+  var title = t(jenis === 'rancang' ? 'tabRancang' : 'tabProgram');
+  var files = list.length ? '<div class="dk-files">' + list.map(function (d) {
+    var k = dkKind(d);
+    return '<div class="card solid dk-file" aria-current="' + (d.id === sel) + '"><button class="dk-pick" data-a="dkOpen" data-v="' + h(d.id) + '"><span class="dk-em">' + dkEmoji(k, d.nama) + '</span><span class="dk-nm" dir="auto">' + h(d.nama) + '<br><span class="small muted">' + dkSize(d.saiz) + ' · ' + h(ymd(d.masa)) + '</span></span></button>' +
+      '<div class="row"><button class="btn sm" data-a="dkDown" data-v="' + h(d.id) + '" aria-label="' + t('dkDown') + '" title="' + t('dkDown') + '">' + ic('download', 16) + '</button>' +
+      (guru ? '<button class="btn sm bad" data-a="dkDel" data-v="' + h(d.id) + '" aria-label="' + t('del') + '">🗑</button>' : '') + '</div></div>';
+  }).join('') + '</div>' : '<p class="empty">' + t(guru ? 'dkEmptyG' : 'dkEmptyV') + '</p>';
+  var up = guru ? '<div><input type="file" id="dkFile" data-j="' + jenis + '" multiple hidden><button class="btn pri" data-a="dkUp">' + ic('upload', 16) + t('dkUpload') + '</button></div>' : '';
+  layout(root, 'dk|' + jenis + '|' + lang + role(), '<div data-r="a"></div>', {
+    a: '<div class="stack" style="gap:16px">' + banner() + '<div class="row between"><h1 dir="auto">' + title + '</h1>' + up + '</div>' + (dkWeekChip() ? '<div class="row">' + dkWeekChip() + '</div>' : '') + files +
+      (sel ? '<div class="stack">' + dkDetail(jenis, sel) + '</div>' : '') + '</div>'
+  });
+}
+VIEWS.rancang = function (root) { dkView('rancang', root); };
+VIEWS.program = function (root) { dkView('program', root); };
+
+function dkActions() {
+  A.dkUp = function () { var i = $('dkFile'); if (i) i.click(); };
+  A.dkOpen = function (el) { var id = val(el), m = by(S.data.dokumen, id); if (m) { DK.sel[m.jenis] = id; render(); } };
+  A.dkDel = function (el) {
+    var id = val(el);
+    confirmBox(t('dkDelAsk'), t('del'), function () {
+      call('padamDokumen', { id: id }).then(function (r) {
+        if (!r.ok) return toast(r.message, true);
+        S.data.dokumen = S.data.dokumen.filter(function (x) { return x.id !== id; }); delete DK.cache[id]; delete DK.ed[id]; DK.topics = null; DK.topicsKey = ''; closeModal(); render();
+      }, function () { toast(t('netErr'), true); });
+    });
+  };
+  A.dkDown = function (el) {
+    var id = val(el), m = by(S.data.dokumen, id), ed = dkEdits(id);
+    if (!m) return;
+    dkLoad(id).then(function (c) {
+      if (!c || !c.u8) return toast(t('dkErr'), true);
+      if (c.kind === 'docx' && ed.length) return DOKUMEN.buildDocx(c.u8, ed).then(function (u) { dkSaveAs(u, m.nama.replace(/\.docx$/i, '') + ' (disunting).docx', DK_DOCX); });
+      dkSaveAs(c.u8, m.nama, m.mime);
+    }).catch(function () { toast(t('dkErr'), true); });
+  };
+  A.dkSave = function (el) {
+    var id = val(el), m = by(S.data.dokumen, id), ed = dkEdits(id), c = DK.cache[id];
+    if (!m || !c || !ed.length || DK.busy) return;
+    DK.busy = true; toast(t('dkUploading'));
+    DOKUMEN.buildDocx(c.u8, ed).then(function (u) {
+      return call('simpanDokumen', { id: id, jenis: m.jenis, fail: { nama: m.nama, mime: DK_DOCX, data: DOKUMEN.toB64(u) } }).then(function (r) {
+        DK.busy = false;
+        if (!r.ok) return toast(r.message, true);
+        Object.keys(r.data.dokumen).forEach(function (k) { m[k] = r.data.dokumen[k]; });
+        delete DK.cache[id]; delete DK.ed[id]; DK.topics = null; DK.topicsKey = ''; toast(t('dkSaved')); render();
+      });
+    }).catch(function () { DK.busy = false; toast(t('netErr'), true); });
+  };
+}
+document.addEventListener('input', function (e) {
+  var el = e.target; if (!el || !el.classList || !el.classList.contains('dk-in')) return;
+  var id = el.getAttribute('data-doc'), k = el.getAttribute('data-dk'), c = DK.cache[id]; if (!c || !c.an) return;
+  var p = k.split('|').map(Number), L = c.an.lessons.filter(function (x) { return x.tbl === p[0]; })[0], f = L && L.fields.filter(function (x) { return x.row === p[1] && x.cell === p[2]; })[0];
+  if (!f) return;
+  var ed = DK.ed[id] || (DK.ed[id] = {});
+  if (el.value === f.lines.join('\n')) delete ed[k];
+  else ed[k] = { tbl: p[0], row: p[1], cell: p[2], lines: el.value.split('\n'), plainFirst: f.nlabel === 'الغرض الخاص' };
+  var bar = document.querySelector('[data-a="dkSave"]'); if (bar) bar.disabled = !dkEdits(id).length;
+});
+document.addEventListener('change', function (e) {
+  var el = e.target; if (!el || !el.classList) return;
+  if (el.classList.contains('dk-auto')) {
+    var id = el.getAttribute('data-doc'), c = DK.cache[id], x = (DK.topics || [])[Number(el.value)];
+    if (!c || !c.an || !x || el.value === '') return;
+    var L = c.an.lessons[Number(el.getAttribute('data-l'))]; if (!L) return;
+    var ed = DK.ed[id] || (DK.ed[id] = {});
+    var put = function (n, lines, plain) {
+      var f = L.fields.filter(function (z) { return z.nlabel === n; })[0]; if (!f) return;
+      var k = L.tbl + '|' + f.row + '|' + f.cell;
+      if (lines.join('\n') === f.lines.join('\n')) delete ed[k]; else ed[k] = { tbl: L.tbl, row: f.row, cell: f.cell, lines: lines, plainFirst: !!plain };
+    };
+    put('الموضوع', [x.topik]);
+    put('الغرض الخاص', (x.gh ? [x.gh] : []).concat(x.objektif), true);
+    if (x.minggu) put('الأسبوع', [x.minggu]);
+    toast(t('dkFilled', { t: x.topik })); render();
+    return;
+  }
+  if (el.id === 'dkFile') {
+    var jenis = el.getAttribute('data-j'), files = Array.prototype.slice.call(el.files || []); el.value = '';
+    files.reduce(function (pr, f) {
+      return pr.then(function () {
+        if (f.size > 30 * 1024 * 1024) { toast(f.name + ': ' + t('dkBig'), true); return; }
+        toast(t('dkUploading'));
+        return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = no; r.readAsDataURL(f); }).then(function (b64) {
+          return call('simpanDokumen', { clientId: uid(), jenis: jenis, fail: { nama: f.name, mime: f.type || 'application/octet-stream', data: b64 } });
+        }).then(function (r) {
+          if (!r.ok) return toast(f.name + ': ' + r.message, true);
+          S.data.dokumen = (S.data.dokumen || []).concat([r.data.dokumen]); DK.sel[jenis] = r.data.dokumen.id; DK.topics = null; DK.topicsKey = ''; toast(t('dkUploaded')); render();
+        }, function () { toast(t('netErr'), true); });
+      });
+    }, Promise.resolve());
+  }
+});
+dkActions();
+
 lgActions();
 init();
 })();
