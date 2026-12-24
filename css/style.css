@@ -751,3 +751,12 @@ body.rail .dock{inset-inline-start:auto;inset-inline-end:8px;bottom:12px}
 .dc-tbl p{margin:0 0 4px}
 .dk-prog ul{margin:0;padding-inline-start:18px}
 .dk-prog tr.dk-now td{background:rgba(250,200,60,.25)}
+
+/* Pelan/Program tambahan + lawatan */
+.dk-ctl{align-items:flex-end;gap:10px;flex-wrap:wrap}
+.dk-cls-l{min-width:200px;flex:1}
+.dk-dashprog{max-height:420px;overflow:auto}
+.dk-dashprog .dc-tbl th{position:sticky;top:0;z-index:1}
+details.card>summary{cursor:pointer;font-weight:600}
+.lw-stamp{display:inline-block;border:2px solid var(--gold,#c98a00);color:var(--gold,#c98a00);border-radius:8px;padding:1px 10px;font-weight:700;font-size:13px;transform:rotate(-4deg);letter-spacing:.3px}
+.lw-note{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}

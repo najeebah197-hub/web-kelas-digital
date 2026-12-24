@@ -214,6 +214,102 @@
     });
   }
 
+
+  /* ---------- Tambah / padam pelajaran ---------- */
+  var KOSONG = ['اليوم', 'التاريخ الهجري', 'التاريخ المسيحي', 'عدد الطلاب', 'الحاضر', 'الغائب', 'الموضوع', 'عناصر الموضوع', 'الغرض الخاص', 'الإجراء', 'تطبيق السلوك المحمودة', 'النشاط', 'الوسائل التعلمية', 'التقييم الذاتي'];
+  function lessonEls(doc) { return bodyTables(doc).filter(isLessonTable); }
+  function between(a, b) { var out = [], n = a.nextSibling; while (n && n !== b) { out.push(n); n = n.nextSibling; } return out; }
+  function pageBreak(doc) {
+    var p = doc.createElementNS(WNS, 'w:p'), r = doc.createElementNS(WNS, 'w:r'), br = doc.createElementNS(WNS, 'w:br');
+    br.setAttributeNS(WNS, 'w:type', 'page'); r.appendChild(br); p.appendChild(r); return p;
+  }
+  /** Salin pelajaran terakhir (kosongkan medan khusus pelajaran) dan letak selepasnya. */
+  function addLesson(u8) {
+    var list = zipRead(u8);
+    return entryText(list, 'word/document.xml').then(function (xml) {
+      var doc = parseXml(xml), ls = lessonEls(doc);
+      if (!ls.length) throw new Error('Tiada pelajaran untuk disalin.');
+      var last = ls[ls.length - 1], parent = last.parentNode, anchor = last.nextSibling;
+      var seps = ls.length >= 2 ? between(ls[ls.length - 2], last).map(function (n) { return n.cloneNode(true); }) : [pageBreak(doc)];
+      var tbl = last.cloneNode(true);
+      lessonFields(tbl).forEach(function (f) {
+        if (KOSONG.indexOf(f.nlabel) < 0) return;
+        var tc = cellsOf(rowsOf(tbl)[f.row])[f.cell]; if (tc) setCell(tc, [''], false);
+      });
+      seps.concat([tbl]).forEach(function (n) { parent.insertBefore(n, anchor); });
+      return zipReplace(list, 'word/document.xml', serialize(doc));
+    });
+  }
+  function removeLesson(u8, tblIdx) {
+    var list = zipRead(u8);
+    return entryText(list, 'word/document.xml').then(function (xml) {
+      var doc = parseXml(xml), ls = lessonEls(doc), target = bodyTables(doc)[tblIdx], i = ls.indexOf(target);
+      if (i < 0 || ls.length < 2) throw new Error('Tidak boleh padam pelajaran ini.');
+      var gone = i > 0 ? between(ls[i - 1], target) : between(target, ls[1]);
+      gone.concat([target]).forEach(function (n) { n.parentNode.removeChild(n); });
+      return zipReplace(list, 'word/document.xml', serialize(doc));
+    });
+  }
+
+  /** عناصر الموضوع: ambil frasa nama daripada objektif (buang kata kerja di permulaan). */
+  var KATA = ['ذكر', 'بيان', 'توضيح', 'شرح', 'تحدث عن', 'تحدّث عن', 'تكلم عن', 'تكلّم عن', 'عرض', 'تعليل', 'تعداد', 'استنتاج', 'مقارنة', 'تمييز', 'تفسير', 'تحليل', 'ربط', 'تطبيق', 'استخراج', 'اذكر', 'بين', 'بيّن', 'وضح', 'وضّح', 'اشرح', 'عدد', 'عدّد', 'علل', 'علّل', 'قارن', 'ميز', 'ميّز'];
+  function elements(objs) {
+    return (objs || []).map(function (o) {
+      var x = String(o).replace(/\s+/g, ' ').trim().replace(/[.۔]+$/, '');
+      for (var i = 0; i < KATA.length; i++) {
+        if (x.indexOf(KATA[i] + ' ') === 0) { x = x.slice(KATA[i].length + 1).trim(); break; }
+      }
+      return x ? x + '.' : '';
+    }).filter(String);
+  }
+
+
+  /* ---------- Cadangan تطبيق السلوك المحمودة (senarai terbina dalam, padan kata kunci tajuk) ---------- */
+  var AKHLAK = [
+    [['السمعيات', 'سمع'], 'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ.'],
+    [['الملائكة'], 'إِنَّ الْمَلَائِكَةَ لَتَضَعُ أَجْنِحَتَهَا لِطَالِبِ الْعِلْمِ رِضًا بِمَا يَصْنَعُ.'],
+    [['الملائكة', 'الطهارة'], 'الطُّهُورُ شَطْرُ الْإِيمَانِ.'],
+    [['الجن', 'الشيطان', 'الشياطين'], 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ.'],
+    [['الجن', 'الشيطان', 'الشياطين'], 'إِنَّ الشَّيْطَانَ لَكُمْ عَدُوٌّ فَاتَّخِذُوهُ عَدُوًّا.'],
+    [['الروح'], 'مِنْ حُسْنِ إِسْلَامِ الْمَرْءِ تَرْكُهُ مَا لَا يَعْنِيهِ.'],
+    [['الموت'], 'أَكْثِرُوا ذِكْرَ هَادِمِ اللَّذَّاتِ: الْمَوْتِ.'],
+    [['الموت', 'اليوم الآخر', 'الحساب'], 'الْكَيِّسُ مَنْ دَانَ نَفْسَهُ وَعَمِلَ لِمَا بَعْدَ الْمَوْتِ.'],
+    [['المقتول', 'القتل'], 'مَنْ قَتَلَ نَفْسًا بِغَيْرِ نَفْسٍ أَوْ فَسَادٍ فِي الْأَرْضِ فَكَأَنَّمَا قَتَلَ النَّاسَ جَمِيعًا.'],
+    [['الشهيد'], 'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ.'],
+    [['الرزق'], 'لَوْ أَنَّكُمْ تَتَوَكَّلُونَ عَلَى اللَّهِ حَقَّ تَوَكُّلِهِ لَرَزَقَكُمْ كَمَا يُرْزَقُ الطَّيْرُ.'],
+    [['الرزق'], 'إِذَا سَأَلْتَ فَاسْأَلِ اللَّهَ وَإِذَا اسْتَعَنْتَ فَاسْتَعِنْ بِاللَّهِ.'],
+    [['القبر', 'نعيم', 'عذاب'], 'الْقَبْرُ أَوَّلُ مَنْزِلٍ مِنْ مَنَازِلِ الْآخِرَةِ.'],
+    [['القبر', 'عذاب', 'نعيم'], 'مَنْ سَتَرَ مُسْلِمًا سَتَرَهُ اللَّهُ فِي الدُّنْيَا وَالْآخِرَةِ.'],
+    [['البعث', 'الحشر', 'الموقف', 'اليوم الآخر'], 'فَمَنْ يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُ.'],
+    [['الشفاعة'], 'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى أَكُونَ أَحَبَّ إِلَيْهِ مِنْ وَالِدِهِ وَوَلَدِهِ وَالنَّاسِ أَجْمَعِينَ.'],
+    [['الشفاعة'], 'مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا.'],
+    [['الحساب', 'الميزان'], 'حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا.'],
+    [['الثواب', 'العقاب', 'الجنة', 'النار'], 'اتَّقُوا النَّارَ وَلَوْ بِشِقِّ تَمْرَةٍ.'],
+    [['الصراط', 'الحوض'], 'الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ.'],
+    [['العرش', 'الكرسي'], 'اتَّقِ اللَّهَ حَيْثُمَا كُنْتَ.'],
+    [['القلم', 'اللوح', 'القدر'], 'احْرِصْ عَلَى مَا يَنْفَعُكَ وَاسْتَعِنْ بِاللَّهِ وَلَا تَعْجَزْ.'],
+    [['الذنوب', 'الذنب'], 'اتَّقِ اللَّهَ حَيْثُمَا كُنْتَ وَأَتْبِعِ السَّيِّئَةَ الْحَسَنَةَ تَمْحُهَا.'],
+    [['التوبة', 'الذنوب'], 'كُلُّ ابْنِ آدَمَ خَطَّاءٌ وَخَيْرُ الْخَطَّائِينَ التَّوَّابُونَ.'],
+    [['التوبة'], 'التَّائِبُ مِنَ الذَّنْبِ كَمَنْ لَا ذَنْبَ لَهُ.']
+  ];
+  var AKHLAK_UMUM = [
+    'عَلَيْكُمْ بِالصِّدْقِ فَإِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ.',
+    'الدِّينُ النَّصِيحَةُ.',
+    'الْحَيَاءُ مِنَ الْإِيمَانِ.',
+    'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ.',
+    'مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ.',
+    'مَنْ لَا يَرْحَمْ لَا يُرْحَمْ.',
+    'تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ صَدَقَةٌ.'
+  ];
+  /** Senarai cadangan untuk tajuk: padanan kata kunci dahulu, kemudian umum. */
+  function akhlakList(topik) {
+    var x = norm(topik || ''), out = [];
+    AKHLAK.forEach(function (a) { if (a[0].some(function (k) { return x.indexOf(norm(k)) >= 0; }) && out.indexOf(a[1]) < 0) out.push(a[1]); });
+    AKHLAK_UMUM.forEach(function (g) { out.push(g); });
+    return out;
+  }
+  function akhlak(topik, i) { var l = akhlakList(topik); return l[((i % l.length) + l.length) % l.length]; }
+
   /* ---------- Program Kerja: jadual mingguan ---------- */
   var BULAN = { 'يناير': 1, 'فبراير': 2, 'مارس': 3, 'أبريل': 4, 'ابريل': 4, 'مايو': 5, 'يونيو': 6, 'يوليو': 7, 'أغسطس': 8, 'اغسطس': 8, 'سبتمبر': 9, 'أكتوبر': 10, 'اكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12 };
   function arDigits(s) { return String(s).replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x660; }); }
@@ -303,13 +399,13 @@
     return entryText(list, 'word/document.xml').then(function (x) {
       if (!x) throw new Error('Fail Word tidak sah.');
       var doc = parseXml(x), L = lessons(doc), T = programTopics(doc);
-      return { lessons: L, topics: T, html: (L.length || T.length) ? '' : docHtml(doc) };
+      return { lessons: L, topics: T, html: docHtml(doc) };
     });
   }
 
   window.DOKUMEN = {
     fromB64: fromB64, toB64: toB64, zipRead: zipRead, entryText: entryText, parseXml: parseXml,
     docHtml: docHtml, lessons: lessons, lessonFields: lessonFields, bodyTables: bodyTables, cellText: cellText,
-    buildDocx: buildDocx, analyse: analyse, programTopics: programTopics, currentWeek: currentWeek, xlsxHtml: xlsxHtml, norm: norm
+    buildDocx: buildDocx, addLesson: addLesson, removeLesson: removeLesson, elements: elements, akhlak: akhlak, akhlakList: akhlakList, analyse: analyse, programTopics: programTopics, currentWeek: currentWeek, xlsxHtml: xlsxHtml, norm: norm
   };
 })();
