@@ -362,8 +362,23 @@ var T = {
   award: ['Anugerahkan cop', 'Award stamp', 'منح ختم'],
   chooseItem: ['Pilih satu hasil kerja.', 'Choose an item.', 'اختر عملًا.'],
   tabRancang: ['Pelan Mengajar', 'Teaching Plan', 'برنامج التدريس'],
-  tabProgram: ['Program Kerja', 'Work Program', 'برنامج العمل'],
+  tabProgram: ['Program Kerja', 'Scheme of Work', 'برنامج العمل'],
   visitorName: ['Pelawat', 'Visitor', 'زائر'],
+  lwTab: ['Pelawat', 'Visitors', 'الزائرون'],
+  lwName: ['Nama anda', 'Your name', 'اسمك'],
+  lwVisitors: ['{n} pelawat', '{n} visitors', '{n} زائرين'],
+  lwComments: ['{n} komen', '{n} comments', '{n} تعليقات'],
+  lwStamps: ['{n} cop', '{n} stamps', '{n} أختام'],
+  lwVisits: ['{n} kali masuk', 'entered {n} times', 'دخل {n} مرات'],
+  lwLast: ['Terakhir', 'Last', 'الأخيرة'],
+  lwDelAll: ['Padam semua daripada pelawat ini', 'Delete everything from this visitor', 'حذف كل ما من هذا الزائر'],
+  lwDelAllAsk: ['Padam semua komen dan cop daripada pelawat ini?', 'Delete all comments and stamps from this visitor?', 'حذف جميع التعليقات والأختام من هذا الزائر؟'],
+  lwSeeAll: ['Lihat semua', 'See all', 'عرض الكل'],
+  dkBack: ['Kembali ke semua lesson', 'Back to all lessons', 'العودة إلى جميع الدروس'],
+  dkOpenHint: ['Tekan kad untuk buka, zum dan edit.', 'Click a card to open, zoom and edit.', 'اضغطي على البطاقة لفتحها وتكبيرها وتعديلها.'],
+  dkOther: ['Peperiksaan / cuti / catatan', 'Exam / holiday / note', 'اختبار / إجازة / ملاحظة'],
+  dkEditedMark: ['disunting', 'edited', 'معدَّل'],
+  dkPeriodNo: ['Sesi', 'Period', 'الحصة'],
   dkAddLesson: ['Tambah lesson', 'Add lesson', 'إضافة درس'],
   dkDelLesson: ['Padam lesson ini', 'Delete this lesson', 'حذف هذا الدرس'],
   dkDelLessonAsk: ['Padam lesson ini daripada dokumen?', 'Delete this lesson from the document?', 'حذف هذا الدرس من الملف؟'],
@@ -375,8 +390,8 @@ var T = {
   dkLessonAdded: ['Lesson baharu ditambah. Isi dan tekan Simpan.', 'New lesson added. Fill it in and press Save.', 'أُضيف درس جديد. املئيه ثم اضغطي حفظ.'],
   dkTopicsN: ['{n} topik', '{n} topics', '{n} موضوعًا'],
   dkFullDoc: ['Papar dokumen penuh', 'Show the full document', 'عرض الملف كاملًا'],
-  dkAllTopics: ['Semua topik Program Kerja', 'All Work Program topics', 'جميع موضوعات برنامج العمل'],
-  dkOpenProg: ['Buka Program Kerja', 'Open Work Program', 'فتح برنامج العمل'],
+  dkAllTopics: ['Semua topik Program Kerja', 'All Scheme of Work topics', 'جميع موضوعات برنامج العمل'],
+  dkOpenProg: ['Buka Program Kerja', 'Open Scheme of Work', 'فتح برنامج العمل'],
   lwTitle: ['Lawatan pelawat', 'Visitor visits', 'زيارات الزائرين'],
   lwStamp: ['Telah dilawat', 'Visited', 'تمت الزيارة'],
   lwComment: ['Komen / Cadangan', 'Comment / Suggestion', 'تعليق / اقتراح'],
@@ -400,7 +415,7 @@ var T = {
   dkLesson: ['Pelajaran {n}', 'Lesson {n}', 'الدرس {n}'],
   dkAuto: ['Isi automatik daripada Program Kerja', 'Auto-fill from Work Program', 'تعبئة تلقائية من برنامج العمل'],
   dkPick: ['— pilih topik —', '— choose a topic —', '— اختر الموضوع —'],
-  dkNoProg: ['Muat naik fail Program Kerja (Word) untuk isi automatik.', 'Upload a Work Program (Word) file to auto-fill.', 'ارفع ملف برنامج العمل (Word) للتعبئة التلقائية.'],
+  dkNoProg: ['Muat naik fail Program Kerja (Word) untuk isi automatik.', 'Upload a Scheme of Work (Word) file to auto-fill.', 'ارفع ملف برنامج العمل (Word) للتعبئة التلقائية.'],
   dkWeekNow: ['Minggu semasa', 'Current week', 'الأسبوع الحالي'],
   dkNoPrev: ['Tiada pratonton untuk jenis fail ini. Muat turun untuk membukanya.', 'No preview for this file type. Download to open it.', 'لا توجد معاينة لهذا النوع. نزّله لفتحه.'],
   dkLoading: ['Memuatkan fail…', 'Loading file…', 'جارٍ تحميل الملف…'],
@@ -1303,7 +1318,7 @@ function endSession(code) {
    ===================================================================== */
 var NAV = {
   pelajar: [['home', 'home', 'home'], ['pautan', 'link', 'dlTitle'], ['tasmieku', 'mic', 'tasmie'], ['passport', 'award', 'passport'], ['records', 'list', 'records'], ['ranks', 'trophy', 'leaderboard']],
-  guru: [['dash', 'home', 'dashboard'], ['rancang', 'doc', 'tabRancang'], ['program', 'cal', 'tabProgram'], ['pautan', 'link', 'dlTitle'], ['topics', 'book', 'topics'], ['builder', 'ticket', 'tickets'], ['tasmie', 'mic', 'tasmie'], ['review', 'check', 'review'], ['reports', 'chart', 'reports'], ['settings', 'gear', 'settings']],
+  guru: [['dash', 'home', 'dashboard'], ['rancang', 'doc', 'tabRancang'], ['program', 'cal', 'tabProgram'], ['pautan', 'link', 'dlTitle'], ['topics', 'book', 'topics'], ['builder', 'ticket', 'tickets'], ['tasmie', 'mic', 'tasmie'], ['review', 'check', 'review'], ['lawatan', 'star', 'lwTab'], ['reports', 'chart', 'reports'], ['settings', 'gear', 'settings']],
   pelawat: [['dash', 'home', 'dashboard'], ['rancang', 'doc', 'tabRancang'], ['program', 'cal', 'tabProgram'], ['pautan', 'link', 'dlTitle'], ['topics', 'book', 'topics'], ['review', 'check', 'review'], ['reports', 'chart', 'reports']]
 };
 var PARENT = { topic: { pelajar: 'home', guru: 'topics', pelawat: 'topics' }, edit: { guru: 'topics' } };
@@ -3100,7 +3115,7 @@ function notifs() {
     });
   }
   if (D.me.peranan === 'guru') (D.lawatan || []).forEach(function (x) {
-    out.push({ key: 'lw:' + x.id, masa: x.masa, ikon: 'star', teks: t(x.jenis === 'masuk' ? 'lwEntered' : 'lwCommented', { n: x.nama }), nota: (x.cop ? '🏷️ ' + t('lwStamp') + (x.komen ? ' · ' : '') : '') + (x.komen || ''), go: 'dash' });
+    out.push({ key: 'lw:' + x.id, masa: x.masa, ikon: 'star', teks: t(x.jenis === 'masuk' ? 'lwEntered' : 'lwCommented', { n: x.nama }), nota: (x.cop ? '🏷️ ' + t('lwStamp') + (x.komen ? ' · ' : '') : '') + (x.komen || ''), go: 'lawatan' });
   });
   out.sort(function (a, b) { return String(a.masa) < String(b.masa) ? 1 : -1; });
   if (D.me.peranan === 'pelajar') Object.keys(D.homework || {}).forEach(function (id) {
@@ -3156,7 +3171,7 @@ function openNotif(i) {
   var x = (S.notifList || [])[Number(i)];
   if (!x) return;
   closeModal();
-  if (x.go === 'dash') return go('dash');
+  if (x.go === 'lawatan') return go('lawatan');
   var f = S.forms.review || (S.forms.review = { filter: 'menunggu', kelas: '', id: '', ulasan: '' });
   if (x.go === 'exit' || x.go === 'kerja') return go('topic', { id: x.topik, tab: x.go });
   if (x.go === 'records' || x.go === 'passport') return go(x.go);
@@ -4935,7 +4950,7 @@ function init() {
    DOKUMEN GURU: Pelan Mengajar (برنامج التدريس) dan Program Kerja (برنامج العمل)
    Fail apa-apa jenis disimpan seperti asal. Borang Word boleh diisi automatik daripada Program Kerja.
    ===================================================================== */
-var DK = { cache: {}, sel: { rancang: '', program: '' }, ed: {}, ak: {}, topics: null, topicsKey: '', busy: false };
+var DK = { openL: {}, cache: {}, sel: { rancang: '', program: '' }, ed: {}, ak: {}, topics: null, topicsKey: '', busy: false };
 var DK_DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 function dkList(jenis) { return (S.data.dokumen || []).filter(function (x) { return x.jenis === jenis; }).sort(function (a, b) { return a.masa < b.masa ? 1 : -1; }); }
 function dkKind(d) {
@@ -4977,9 +4992,13 @@ function dkEnsureTopics() {
   if (DK.loadingKey === key) return;
   DK.loadingKey = key;
   Promise.all(progs.map(function (d) { return dkLoad(d.id); })).then(function (cs) {
-    var all = [];
-    cs.forEach(function (c, i) { if (c && c.an) c.an.topics.forEach(function (x) { var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.docNama = progs[i].nama; all.push(y); }); });
-    DK.topics = all; DK.topicsKey = key; DK.loadingKey = ''; render();
+    var all = [], rows = [];
+    cs.forEach(function (c, i) {
+      if (!c || !c.an) return;
+      c.an.topics.forEach(function (x) { var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.docNama = progs[i].nama; all.push(y); });
+      (c.an.rows || []).forEach(function (x) { rows.push(x); });
+    });
+    DK.topics = all; DK.rows = rows; DK.topicsKey = key; DK.loadingKey = ''; render();
   });
 }
 function dkWeekChip() {
@@ -4991,6 +5010,14 @@ function dkEdits(id) { var e = DK.ed[id] || {}; return Object.keys(e).map(functi
 function dkFieldVal(id, f, tbl) {
   var e = (DK.ed[id] || {})[tbl + '|' + f.row + '|' + f.cell];
   return e ? e.lines.join('\n') : f.lines.join('\n');
+}
+function dkLessonCard(id, L, i) {
+  var g = function (n) { var f = L.fields.filter(function (z) { return z.nlabel === n; })[0]; return f ? dkFieldVal(id, f, L.tbl).replace(/\s+/g, ' ').trim() : ''; };
+  var edited = L.fields.some(function (f) { return (DK.ed[id] || {})[L.tbl + '|' + f.row + '|' + f.cell]; });
+  var head = [g('الأسبوع') ? t('dkWeek') + ' ' + g('الأسبوع') : '', g('اليوم'), g('التاريخ المسيحي')].filter(Boolean).join(' · ');
+  return '<button type="button" class="card solid dk-lcard" data-a="dkLesson" data-v="' + h(id) + '" data-l="' + i + '"><b>' + t('dkLesson', { n: i + 1 }) + '</b>' + (edited ? ' <span class="chip gold">' + t('dkEditedMark') + '</span>' : '') +
+    '<span class="small muted" dir="auto">' + h(head) + '</span><span class="dk-lt" dir="auto">' + (h(g('الموضوع')) || '—') + '</span>' +
+    '<span class="small" dir="auto">' + h(g('الفصل')) + '</span><span class="small muted" dir="auto">' + h([g('الحصة') ? t('dkPeriodNo') + ' ' + g('الحصة') : '', g('الوقت')].filter(Boolean).join(' · ')) + '</span></button>';
 }
 function dkLessonHtml(id, L, i, guru) {
   var get = function (n) { return L.fields.filter(function (f) { return f.nlabel === n; })[0]; };
@@ -5009,26 +5036,38 @@ function dkLessonHtml(id, L, i, guru) {
     var inner = guru
       ? '<textarea class="dk-in" data-doc="' + h(id) + '" data-dk="' + L.tbl + '|' + f.row + '|' + f.cell + '" data-n="' + h(f.nlabel) + '" rows="' + Math.min(10, Math.max(1, v.split('\n').length + (full ? 1 : 0))) + '" dir="auto">' + h(v) + '</textarea>'
       : '<div class="dk-v" dir="auto">' + (h(v) || '<span class="muted">—</span>') + '</div>';
-    return '<label class="f dk-f' + (full ? ' dk-full' : '') + '"><span dir="auto">' + h(f.label) + '</span>' + inner + '</label>';
+    var extra = guru && f.nlabel === 'تطبيق السلوك المحمودة' ? ' <button type="button" class="btn sm dk-idea" data-a="dkAkhlak" data-v="' + h(id) + '" data-l="' + i + '">💡 ' + t('dkAkhlakNew') + '</button>' : '';
+    return '<label class="f dk-f' + (full ? ' dk-full' : '') + '"><span dir="auto">' + h(f.label) + extra + '</span>' + inner + '</label>';
   }).join('');
   var ctl = '';
   if (guru) {
     var ks = S.data.kelas || [];
     ctl = '<div class="row dk-ctl"><label class="f dk-cls-l">' + t('dkClass') + '<select class="dk-cls" data-doc="' + h(id) + '" data-l="' + i + '" aria-label="' + t('dkClass') + '"><option value="">' + t('dkClassPick') + '</option>' +
       ks.map(function (k) { return '<option value="' + h(k.id) + '">' + h(k.nama) + '</option>'; }).join('') + '</select></label>' +
-      '<button class="btn sm" data-a="dkAkhlak" data-v="' + h(id) + '" data-l="' + i + '">💡 ' + t('dkAkhlakNew') + '</button>' +
       (L.canDel ? '<button class="btn sm bad" data-a="dkDelLesson" data-v="' + h(id) + '" data-l="' + i + '" aria-label="' + t('dkDelLesson') + '" title="' + t('dkDelLesson') + '">🗑</button>' : '') + '</div>';
   }
   return '<section class="card solid stack dk-lesson"><div class="row between"><h3>' + t('dkLesson', { n: i + 1 }) + '</h3><span class="small muted" dir="auto">' + h(head) + '</span></div>' + auto + ctl + '<div class="dk-grid">' + fields + '</div></section>';
 }
-function dkProgramHtml(c) {
-  var cur = DOKUMEN.currentWeek(c.an.topics), per = '', out = '<p><span class="chip">📚 ' + t('dkTopicsN', { n: c.an.topics.length }) + '</span></p>';
-  c.an.topics.forEach(function (x) {
-    if (x.periode !== per) { if (per !== '' || out) out += '</tbody></table></div>'; per = x.periode; out += '<h3 dir="auto">' + h(per || '') + '</h3><div class="dc-wrap"><table class="dc-tbl dk-prog"><thead><tr><th>' + t('dkWeek') + '</th><th>' + t('dkDates') + '</th><th>' + t('dkTopic') + '</th><th>' + t('dkObj') + '</th></tr></thead><tbody>'; }
-    var now = cur && cur.minggu === x.minggu;
-    out += '<tr' + (now ? ' class="dk-now"' : '') + '><td>' + h(x.minggu) + '</td><td dir="auto">' + h(x.dari) + (x.ke ? ' – ' + h(x.ke) : '') + '</td><td dir="auto"><b>' + h(x.topik) + '</b></td><td dir="auto"><ul>' + x.objektif.map(function (o) { return '<li>' + h(o) + '</li>'; }).join('') + '</ul></td></tr>';
+function dkProgRows(rows, topics) {
+  var cur = DOKUMEN.currentWeek(topics), out = '';
+  rows.forEach(function (x) {
+    var now = cur && cur.minggu === x.minggu, cls = (now ? 'dk-now' : '') + (x.jenis === 'lain' ? ' dk-other' : '');
+    out += '<tr' + (cls.trim() ? ' class="' + cls.trim() + '"' : '') + '><td>' + h(x.minggu) + '</td><td dir="auto">' + h(x.dari) + (x.ke ? ' – ' + h(x.ke) : '') + '</td>' +
+      (x.jenis === 'lain' ? '<td colspan="2" dir="auto">' + (x.nota ? h(x.nota) : '<span class="muted">—</span>') + '</td>'
+        : '<td dir="auto"><b>' + h(x.topik) + '</b></td><td dir="auto"><ul>' + x.objektif.map(function (o) { return '<li>' + h(o) + '</li>'; }).join('') + '</ul></td>') + '</tr>';
   });
-  return out + '</tbody></table></div><details class="card solid"><summary>' + t('dkFullDoc') + '</summary><div class="dc-wrap">' + c.an.html + '</div></details>';
+  return out;
+}
+function dkProgramHtml(c) {
+  var rows = c.an.rows && c.an.rows.length ? c.an.rows : c.an.topics.map(function (x) { x.jenis = 'topik'; return x; });
+  var per = '', out = '<p><span class="chip">📚 ' + t('dkTopicsN', { n: c.an.topics.length }) + '</span> <span class="chip">📅 ' + rows.length + ' ' + t('dkWeek') + '</span></p>', open = false;
+  var thead = '<thead><tr><th>' + t('dkWeek') + '</th><th>' + t('dkDates') + '</th><th>' + t('dkTopic') + '</th><th>' + t('dkObj') + '</th></tr></thead>';
+  var groups = [];
+  rows.forEach(function (x) { var g = groups[groups.length - 1]; if (!g || g.p !== x.periode) { g = { p: x.periode, r: [] }; groups.push(g); } g.r.push(x); });
+  groups.forEach(function (g) {
+    out += '<h3 dir="auto">' + h(g.p || '') + '</h3><div class="dc-wrap"><table class="dc-tbl dk-prog">' + thead + '<tbody>' + dkProgRows(g.r, c.an.topics) + '</tbody></table></div>';
+  });
+  return out + '<details class="card solid"><summary>' + t('dkFullDoc') + '</summary><div class="dc-wrap">' + c.an.html + '</div></details>';
 }
 function dkDetail(jenis, id) {
   var guru = role() === 'guru', c = DK.cache[id];
@@ -5040,8 +5079,9 @@ function dkDetail(jenis, id) {
   if (c.kind === 'docx' && c.an.lessons.length) {
     bar = '<div class="row dk-bar">' + down + (guru ? '<button class="btn pri" data-a="dkSave" data-v="' + h(id) + '"' + (n ? '' : ' disabled') + '>' + t('dkSave') + '</button><button class="btn" data-a="dkAddLesson" data-v="' + h(id) + '">➕ ' + t('dkAddLesson') + '</button>' : '') +
       (n && guru ? '<span class="small gold">' + t('dkEdited') + '</span>' : '') + '</div>' + (guru ? '<p class="small muted">' + t('dkEditHint') + '</p>' : '');
-    var many = c.an.lessons.length > 1;
-    return bar + '<div class="stack">' + c.an.lessons.map(function (L, i) { L.canDel = many; return dkLessonHtml(id, L, i, guru); }).join('') + '</div>';
+    var many = c.an.lessons.length > 1, op = DK.openL[id], L0 = op !== undefined ? c.an.lessons[op] : null;
+    if (L0) { L0.canDel = many; return bar + '<div class="row"><button class="btn" data-a="dkClose" data-v="' + h(id) + '">' + ic('back', 16) + t('dkBack') + '</button></div>' + dkLessonHtml(id, L0, op, guru); }
+    return bar + '<p class="small muted">' + t('dkOpenHint') + '</p><div class="dk-strip">' + c.an.lessons.map(function (L, i) { return dkLessonCard(id, L, i); }).join('') + '</div>';
   }
   bar = '<div class="row dk-bar">' + down + '</div>';
   if (c.kind === 'docx' && c.an.topics.length) return bar + dkProgramHtml(c);
@@ -5085,42 +5125,60 @@ function dkDashProgram() {
   if (!dkList('program').length) return '';
   if (!tp) return '<section class="card solid"><p class="muted">⏳ ' + t('dkLoading') + '</p></section>';
   if (!tp.length) return '';
-  var cur = DOKUMEN.currentWeek(tp), per = '', rows = '';
-  tp.forEach(function (x) {
-    var now = cur && cur.minggu === x.minggu;
-    rows += '<tr' + (now ? ' class="dk-now"' : '') + '><td>' + h(x.minggu) + '</td><td dir="auto"><b>' + h(x.topik) + '</b></td><td dir="auto"><ul>' + x.objektif.map(function (o) { return '<li>' + h(o) + '</li>'; }).join('') + '</ul></td></tr>';
-  });
+  var rows = DK.rows && DK.rows.length ? DK.rows : tp.map(function (x) { x.jenis = 'topik'; return x; });
   return '<section class="card solid stack"><div class="row between"><h2>' + t('dkAllTopics') + ' <span class="chip">' + t('dkTopicsN', { n: tp.length }) + '</span></h2>' +
     '<button class="btn sm" data-a="go" data-v="program">' + t('dkOpenProg') + '</button></div>' + dkWeekChip() +
-    '<div class="dc-wrap dk-dashprog"><table class="dc-tbl dk-prog"><thead><tr><th>' + t('dkWeek') + '</th><th>' + t('dkTopic') + '</th><th>' + t('dkObj') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+    '<div class="dc-wrap dk-dashprog"><table class="dc-tbl dk-prog"><thead><tr><th>' + t('dkWeek') + '</th><th>' + t('dkDates') + '</th><th>' + t('dkTopic') + '</th><th>' + t('dkObj') + '</th></tr></thead><tbody>' + dkProgRows(rows, tp) + '</tbody></table></div></section>';
 }
 /** Dashboard: guru = senarai lawatan; pelawat = borang komen + cop. */
 function lawatanCard() {
   var D = S.data, l = (D.lawatan || []).slice().reverse();
   if (role() === 'guru') {
-    return '<section class="card solid stack"><h2>🏷️ ' + t('lwTitle') + '</h2>' + (l.length ? '<ul class="list" style="max-height:320px;overflow:auto">' + l.slice(0, 40).map(function (x) {
-      return '<li><div dir="auto"><b>' + h(t(x.jenis === 'masuk' ? 'lwEntered' : 'lwCommented', { n: x.nama })) + '</b>' + (x.cop ? ' <span class="lw-stamp">' + t('lwStamp') + '</span>' : '') +
-        (x.komen ? '<div class="lw-note" dir="auto">' + h(x.komen) + '</div>' : '') + '<div class="small muted num">' + h(ymd(x.masa)) + '</div></div>' +
-        '<button class="btn sm bad" data-a="lwDel" data-v="' + h(x.id) + '" aria-label="' + t('del') + '">🗑</button></li>';
-    }).join('') + '</ul>' : '<p class="empty">' + t('lwNone') + '</p>') + '</section>';
+    var rec = l.filter(function (x) { return x.jenis === 'komen'; }).slice(0, 5);
+    return '<section class="card solid stack"><div class="row between"><h2>🏷️ ' + t('lwTitle') + '</h2><button class="btn sm" data-a="go" data-v="lawatan">' + t('lwSeeAll') + '</button></div>' + (rec.length ? '<ul class="list">' + rec.map(lwItem).join('') + '</ul>' : '<p class="empty">' + t('lwNone') + '</p>') + '</section>';
   }
   if (role() !== 'pelawat') return '';
-  var f = S.forms.lw || (S.forms.lw = { komen: '' }), mine = l.filter(function (x) { return x.jenis === 'komen'; });
+  var f = S.forms.lw || (S.forms.lw = { komen: '', nama: store.get('wkd_lwnama', '') }), mine = l.filter(function (x) { return x.jenis === 'komen'; });
   return '<section class="card solid stack"><h2>🏷️ ' + t('lwComment') + '</h2>' +
+    '<label class="f">' + t('lwName') + '<input data-f="lw" data-k="nama" maxlength="60" dir="auto" value="' + h(f.nama) + '"></label>' +
     '<textarea data-f="lw" data-k="komen" rows="3" maxlength="1000" dir="auto" placeholder="' + h(t('lwPh')) + '" aria-label="' + t('lwComment') + '">' + h(f.komen) + '</textarea>' +
     '<div class="row"><button class="btn pri" data-a="lwSend" data-v="komen">' + t('lwSend') + '</button><button class="btn gold" data-a="lwSend" data-v="cop">🏷️ ' + t('lwGive') + '</button></div>' +
     (mine.length ? '<h3>' + t('lwMine') + '</h3><ul class="list">' + mine.slice(0, 10).map(function (x) {
       return '<li><div dir="auto">' + (x.cop ? '<span class="lw-stamp">' + t('lwStamp') + '</span> ' : '') + (x.komen ? h(x.komen) : '') + '<div class="small muted num">' + h(ymd(x.masa)) + '</div></div></li>';
     }).join('') + '</ul>' : '') + '</section>';
 }
+function lwItem(x) {
+  return '<li><div dir="auto"><b>' + h(x.nama) + '</b>' + (x.cop ? ' <span class="lw-stamp">' + t('lwStamp') + '</span>' : '') +
+    (x.komen ? '<div class="lw-note" dir="auto">' + h(x.komen) + '</div>' : '') + '<div class="small muted num">' + h(ymd(x.masa)) + '</div></div>' +
+    (role() === 'guru' ? '<button class="btn sm bad" data-a="lwDel" data-v="' + h(x.id) + '" aria-label="' + t('del') + '">🗑</button>' : '') + '</li>';
+}
+/** Tab guru: semua pelawat, dikumpul ikut orang. Komen dan cop disimpan sehingga dipadam. */
+VIEWS.lawatan = function (root) {
+  var all = (S.data.lawatan || []), g = {}, order = [];
+  all.forEach(function (x) { var k = x.emel + '|' + x.nama; if (!g[k]) { g[k] = { nama: x.nama, emel: x.emel, e: [] }; order.push(k); } g[k].e.push(x); });
+  var groups = order.map(function (k) { return g[k]; }).sort(function (a, b) { return String(b.e[b.e.length - 1].masa) < String(a.e[a.e.length - 1].masa) ? -1 : 1; });
+  var nk = all.filter(function (x) { return x.jenis === 'komen' && x.komen; }).length, nc = all.filter(function (x) { return x.cop; }).length;
+  var body = groups.map(function (v) {
+    var masuk = v.e.filter(function (x) { return x.jenis === 'masuk'; }), kom = v.e.filter(function (x) { return x.jenis === 'komen'; }).reverse(), last = v.e[v.e.length - 1];
+    return '<section class="card solid stack"><div class="row between"><div dir="auto"><b>' + h(v.nama) + '</b>' + (/@id\.kelas$/.test(v.emel) ? '' : ' <span class="small muted">' + h(v.emel) + '</span>') + '</div>' +
+      '<button class="btn sm bad" data-a="lwDelAll" data-v="' + h(v.e.map(function (x) { return x.id; }).join(',')) + '">🗑 ' + t('lwDelAll') + '</button></div>' +
+      '<div class="row" style="flex-wrap:wrap">' + lbl('b-off', t('lwVisits', { n: masuk.length })) + lbl('b-off', t('lwComments', { n: kom.filter(function (x) { return x.komen; }).length })) + lbl('b-off', t('lwStamps', { n: kom.filter(function (x) { return x.cop; }).length })) +
+      '<span class="small muted num">' + t('lwLast') + ': ' + h(ymd(last.masa)) + '</span></div>' +
+      (kom.length ? '<ul class="list">' + kom.map(lwItem).join('') + '</ul>' : '') + '</section>';
+  }).join('');
+  layout(root, 'lw|' + lang, '<div data-r="a"></div>', {
+    a: '<div class="stack" style="gap:16px"><h1>🏷️ ' + t('lwTitle') + '</h1><div class="row" style="flex-wrap:wrap">' + lbl('b-pri', t('lwVisitors', { n: groups.length })) + lbl('b-off', t('lwComments', { n: nk })) + lbl('b-off', t('lwStamps', { n: nc })) + '</div>' + (body || '<p class="empty">' + t('lwNone') + '</p>') + '</div>'
+  });
+};
 function dkActions() {
+  A.dkLesson = function (el) { DK.openL[val(el)] = Number(el.dataset.l); render(); window.scrollTo(0, 0); };
+  A.dkClose = function (el) { delete DK.openL[val(el)]; render(); };
   A.dkAddLesson = function (el) {
     var id = val(el), c = DK.cache[id]; if (!c || !c.u8 || DK.busy || role() !== 'guru') return;
     DK.busy = true;
     var ed = dkEdits(id), base = ed.length ? DOKUMEN.buildDocx(c.u8, ed) : Promise.resolve(c.u8);
     base.then(function (u) { return DOKUMEN.addLesson(u); }).then(function (u) { c.u8 = u; return DOKUMEN.analyse(u); }).then(function (an) {
-      c.an = an; c.dirty = true; DK.ed[id] = {}; DK.busy = false; toast(t('dkLessonAdded')); render();
-      setTimeout(function () { var ls = document.querySelectorAll('.dk-lesson'); if (ls.length) ls[ls.length - 1].scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+      c.an = an; c.dirty = true; DK.ed[id] = {}; DK.busy = false; DK.openL[id] = an.lessons.length - 1; toast(t('dkLessonAdded')); render(); window.scrollTo(0, 0);
     }).catch(function () { DK.busy = false; toast(t('dkErr'), true); });
   };
   A.dkDelLesson = function (el) {
@@ -5133,7 +5191,7 @@ function dkActions() {
         // buildDocx tidak mengubah susunan jadual, jadi indeks jadual pelajaran masih sah
         return DOKUMEN.removeLesson(u, L.tbl);
       }).then(function (u) { c.u8 = u; return DOKUMEN.analyse(u); }).then(function (an) {
-        c.an = an; c.dirty = true; DK.ed[id] = {}; DK.busy = false; closeModal(); render();
+        c.an = an; c.dirty = true; DK.ed[id] = {}; DK.busy = false; delete DK.openL[id]; closeModal(); render();
       }).catch(function () { DK.busy = false; closeModal(); toast(t('dkErr'), true); });
     });
   };
@@ -5148,10 +5206,20 @@ function dkActions() {
   A.lwSend = function (el) {
     var f = S.forms.lw || (S.forms.lw = { komen: '' }), cop = val(el) === 'cop';
     if (!cop && !(f.komen || '').trim()) return toast(t('lwComment'), true);
-    call('hantarLawatan', { komen: f.komen || '', cop: cop }).then(function (r) {
+    var nama = (f.nama || '').trim(); if (nama) store.set('wkd_lwnama', nama);
+    call('hantarLawatan', { komen: f.komen || '', cop: cop, nama: nama }).then(function (r) {
       if (!r.ok) return toast(r.message, true);
       S.data.lawatan = (S.data.lawatan || []).concat([r.data.lawatan]); f.komen = ''; toast(t('lwSent')); render();
     }, function () { toast(t('netErr'), true); });
+  };
+  A.lwDelAll = function (el) {
+    var ids = val(el).split(',');
+    confirmBox(t('lwDelAllAsk'), t('del'), function () {
+      call('padamLawatan', { ids: ids }).then(function (r) {
+        if (!r.ok) return toast(r.message, true);
+        S.data.lawatan = (S.data.lawatan || []).filter(function (x) { return ids.indexOf(x.id) < 0; }); closeModal(); render();
+      }, function () { toast(t('netErr'), true); });
+    });
   };
   A.lwDel = function (el) {
     var id = val(el);

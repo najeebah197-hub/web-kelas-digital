@@ -760,3 +760,15 @@ body.rail .dock{inset-inline-start:auto;inset-inline-end:8px;bottom:12px}
 details.card>summary{cursor:pointer;font-weight:600}
 .lw-stamp{display:inline-block;border:2px solid var(--gold,#c98a00);color:var(--gold,#c98a00);border-radius:8px;padding:1px 10px;font-weight:700;font-size:13px;transform:rotate(-4deg);letter-spacing:.3px}
 .lw-note{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* kad lesson satu baris + idea */
+.dk-strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;align-items:stretch}
+.dk-lcard{flex:1 1 260px;min-width:240px;max-width:420px;display:flex;flex-direction:column;gap:6px;text-align:start;cursor:pointer;font:inherit;color:inherit;border:1px solid var(--line)}
+.dk-lcard:hover,.dk-lcard:focus-visible{outline:2px solid var(--pri,#6d4cf5)}
+.dk-lt{font-weight:600;line-height:1.7;overflow-wrap:anywhere}
+.dk-idea{margin-inline-start:8px;vertical-align:middle}
+.dk-prog tr.dk-other td{background:rgba(120,120,160,.08);font-style:italic}
+.dc-tbl{table-layout:auto}.dc-tbl td{overflow-wrap:anywhere;min-width:44px}
+button.dk-lcard{display:flex!important;flex-direction:column;align-items:stretch}
+.dk-lcard>*{display:block}
+.dk-lcard>b{font-size:16px}

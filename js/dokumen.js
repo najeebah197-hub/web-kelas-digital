@@ -122,12 +122,31 @@
   function docHtml(doc) {
     var b = doc.getElementsByTagNameNS(WNS, 'body')[0], out = '', n = 0;
     function para(p) { var t = paraText(p).replace(/\t/g, '    ').trim(); return t ? '<p' + rtl(t) + '>' + esc(t) + '</p>' : ''; }
+    function wval(el) { return el ? (el.getAttributeNS(WNS, 'val') || el.getAttribute('w:val') || '') : ''; }
     function table(tbl) {
-      var h = '<table class="dc-tbl">';
-      rowsOf(tbl).forEach(function (tr) {
-        h += '<tr>' + cellsOf(tr).map(function (tc) { return '<td>' + kids(tc, 'p').map(para).join('') + '</td>'; }).join('') + '</tr>';
+      var trs = rowsOf(tbl), info = trs.map(function (tr) {
+        var trp = firstKid(tr, 'trPr'), gb = trp && firstKid(trp, 'gridBefore'), col = gb ? parseInt(wval(gb), 10) || 0 : 0, lead = col;
+        var cells = cellsOf(tr).map(function (tc) {
+          var pr = firstKid(tc, 'tcPr'), gs = pr && firstKid(pr, 'gridSpan'), vm = pr && firstKid(pr, 'vMerge');
+          var span = gs ? parseInt(wval(gs), 10) || 1 : 1, o = { tc: tc, col: col, span: span, vm: vm ? (wval(vm) === 'restart' ? 'start' : 'cont') : null };
+          col += span; return o;
+        });
+        return { lead: lead, cells: cells };
+      }), out = '<table class="dc-tbl">';
+      info.forEach(function (r, ri) {
+        out += '<tr>' + (r.lead ? '<td colspan="' + r.lead + '"></td>' : '');
+        r.cells.forEach(function (c) {
+          if (c.vm === 'cont') return;
+          var rs = 1;
+          if (c.vm === 'start') for (var k = ri + 1; k < info.length; k++) {
+            var nx = info[k].cells.filter(function (z) { return z.col === c.col; })[0];
+            if (nx && nx.vm === 'cont') rs++; else break;
+          }
+          out += '<td' + (c.span > 1 ? ' colspan="' + c.span + '"' : '') + (rs > 1 ? ' rowspan="' + rs + '"' : '') + '>' + kids(c.tc, 'p').map(para).join('') + '</td>';
+        });
+        out += '</tr>';
       });
-      return h + '</table>';
+      return out + '</table>';
     }
     for (var c = b.firstChild; c && n < 4000; c = c.nextSibling) {
       if (c.nodeType !== 1) continue;
@@ -328,6 +347,39 @@
     return new Date(y, dm.m - 1, dm.d);
   }
 
+
+  /** Semua baris Program Kerja mengikut urutan: topik + baris lain (peperiksaan/cuti). */
+  function programRows(doc) {
+    var tabs = bodyTables(doc), out = [], periode = '', rng = null, head = '', minggu = '', dari = '', ke = '';
+    tabs.forEach(function (tbl) {
+      var rows = rowsOf(tbl); if (!rows.length) return;
+      var c0 = cellsOf(rows[0]), t0 = c0.map(cellText);
+      if (rows.length === 1 && c0.length === 4 && /فترة/.test(norm(t0.join(' ')).replace(/ـ/g, ''))) {
+        periode = t0.filter(function (x) { return /فترة/.test(x.replace(/ـ/g, '')); }).map(function (x) { return x.replace(/ـ/g, ''); })[0] || '';
+        rng = parseRange(t0.join(' ')); return;
+      }
+      var h0 = norm(t0.join(' '));
+      if (!(/الموضوع/.test(h0) && /الغرض/.test(h0))) return;
+      rows.slice(0, 3).forEach(function (tr) { cellsOf(tr).forEach(function (tc) { var x = cellText(tc); if (/^في نهاية الدرس/.test(x)) head = x.replace(/\s+/g, ' '); }); });
+      minggu = ''; dari = ''; ke = '';
+      rows.slice(1).forEach(function (tr) {
+        var cs = cellsOf(tr), n = cs.length;
+        if (n >= 9) {
+          var wk = cellText(cs[n - 1]), fr = cellText(cs[n - 2]).replace(/\s+/g, ' ').trim(), to = cellText(cs[n - 3]).replace(/\s+/g, ' ').trim(), tp = cellText(cs[n - 4]).replace(/\s+/g, ' ');
+          if (wk) { minggu = arDigits(wk).replace(/\D/g, ''); dari = fr; ke = to; }
+          if (!tp) return;
+          out.push({ jenis: 'topik', periode: periode, minggu: minggu, dari: dari, ke: ke, topik: tp, objektif: cellLines(cs[n - 5]).map(function (x) { return x.trim(); }).filter(String) });
+        } else if (n >= 3) {
+          var w2 = arDigits(cellText(cs[n - 1])).replace(/\D/g, '');
+          if (!w2) return;
+          var nota = cs.slice(0, n - 3).map(function (c) { return cellText(c).replace(/\s+/g, ' '); }).filter(String).join(' ');
+          out.push({ jenis: 'lain', periode: periode, minggu: w2, dari: cellText(cs[n - 2]).replace(/\s+/g, ' ').trim(), ke: cellText(cs[n - 3]).replace(/\s+/g, ' ').trim(), topik: '', objektif: [], nota: nota });
+        }
+      });
+    });
+    return out;
+  }
+
   /** Senarai topik daripada Program Kerja: {periode, minggu, dari, ke, topik, gh, objektif[]} */
   function programTopics(doc) {
     var tabs = bodyTables(doc), out = [], periode = '', rng = null, head = '', minggu = '', dari = '', ke = '';
@@ -345,7 +397,7 @@
       minggu = ''; dari = ''; ke = '';
       rows.slice(1).forEach(function (tr) {
         var cs = cellsOf(tr); if (cs.length < 9) return;
-        var n = cs.length, wk = cellText(cs[n - 1]), fr = cellText(cs[n - 2]), to = cellText(cs[n - 3]), tp = cellText(cs[n - 4]).replace(/\s+/g, ' ');
+        var n = cs.length, wk = cellText(cs[n - 1]), fr = cellText(cs[n - 2]).replace(/\s+/g, ' ').trim(), to = cellText(cs[n - 3]).replace(/\s+/g, ' ').trim(), tp = cellText(cs[n - 4]).replace(/\s+/g, ' ');
         if (wk) { minggu = arDigits(wk).replace(/\D/g, ''); dari = fr; ke = to; }
         if (!tp) return;
         var ob = cellLines(cs[n - 5]).map(function (x) { return x.trim(); }).filter(String);
@@ -398,14 +450,14 @@
     var list = zipRead(u8);
     return entryText(list, 'word/document.xml').then(function (x) {
       if (!x) throw new Error('Fail Word tidak sah.');
-      var doc = parseXml(x), L = lessons(doc), T = programTopics(doc);
-      return { lessons: L, topics: T, html: docHtml(doc) };
+      var doc = parseXml(x), L = lessons(doc), T = programTopics(doc), R = T.length ? programRows(doc) : [];
+      return { lessons: L, topics: T, rows: R, html: docHtml(doc) };
     });
   }
 
   window.DOKUMEN = {
     fromB64: fromB64, toB64: toB64, zipRead: zipRead, entryText: entryText, parseXml: parseXml,
     docHtml: docHtml, lessons: lessons, lessonFields: lessonFields, bodyTables: bodyTables, cellText: cellText,
-    buildDocx: buildDocx, addLesson: addLesson, removeLesson: removeLesson, elements: elements, akhlak: akhlak, akhlakList: akhlakList, analyse: analyse, programTopics: programTopics, currentWeek: currentWeek, xlsxHtml: xlsxHtml, norm: norm
+    buildDocx: buildDocx, addLesson: addLesson, removeLesson: removeLesson, elements: elements, akhlak: akhlak, akhlakList: akhlakList, analyse: analyse, programTopics: programTopics, programRows: programRows, currentWeek: currentWeek, xlsxHtml: xlsxHtml, norm: norm
   };
 })();
