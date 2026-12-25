@@ -123,6 +123,13 @@ var T = {
   quizLink: ['Pautan kuiz luar (pilihan): Wordwall, Google Form, Quizizz atau kod embed', 'External quiz link (optional): Wordwall, Google Form, Quizizz or embed code', 'رابط اختبار خارجي (اختياري)'],
   qLink: ['Pautan / kod embed untuk soalan ini (pilihan)', 'Link / embed code for this question (optional)', 'رابط أو رمز تضمين للسؤال (اختياري)'],
   extHint: ['Jika kotak tidak keluar, tekan "Buka di tab baru".', 'If the box stays empty, press "Open in new tab".', 'إذا لم يظهر المحتوى فاضغط "فتح في تبويب جديد".'],
+  scoreReq: ['Markah saya (wajib)', 'My score (required)', 'درجتي (إلزامي)'],
+  shotLbl: ['Tangkapan skrin markah (wajib, gambar)', 'Screenshot of your score (required, image)', 'لقطة شاشة للدرجة (إلزامي، صورة)'],
+  shotNeed: ['Sila muat naik tangkapan skrin markah anda.', 'Please upload a screenshot of your score.', 'يرجى رفع لقطة شاشة لدرجتك.'],
+  scoreNeed: ['Sila tulis markah anda.', 'Please write your score.', 'يرجى كتابة درجتك.'],
+  shotView: ['Lihat tangkapan skrin', 'View screenshot', 'عرض لقطة الشاشة'],
+  ansDel: ['Padam jawapan ini', 'Delete this answer', 'حذف هذه الإجابة'],
+  ansDelHint: ['Jawapan dan tangkapan skrin akan dipadam. Pelajar boleh menjawab semula.', 'The answer and screenshot will be deleted. The student can answer again.', 'ستُحذف الإجابة ولقطة الشاشة ويمكن للطالب الإجابة مجددًا.'],
   myScore: ['Markah saya di laman kuiz (pilihan)', 'My score on the quiz site (optional)', 'درجتي في موقع الاختبار (اختياري)'],
   passText: ['Teks tiket (kosong = automatik, tanda - = sembunyi)', 'Boarding pass text (blank = automatic, - = hide)', 'نصوص البطاقة'],
   themeLight: ['Cerah', 'Light', 'فاتح'],
@@ -683,6 +690,7 @@ function t(k, v) {
 var P = {
   bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4"/>',
   home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
   book: '<path d="M12 7a4 4 0 0 0-4-3H2v15h7a3 3 0 0 1 3 2 3 3 0 0 1 3-2h7V4h-6a4 4 0 0 0-4 3zv14"/>',
   ticket: '<path d="M2 9a3 3 0 0 0 0 6v4h20v-4a3 3 0 0 1 0-6V5H2zM13 5v2m0 4v2m0 4v2"/>',
   mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/>',
@@ -1013,6 +1021,7 @@ var APPLY = {
   },
   simpanTicket: function (D, p) { upsert(D.ticket, { id: p.id || p.clientId, topikId: p.topikId, jenis: p.jenis, status: p.status, soalan: p.soalan }); },
   padamTicket: function (D, p) { D.ticket = D.ticket.filter(function (x) { return x.id !== p.id; }); },
+  padamJawapan: function (D, p) { D.jawapan = D.jawapan.filter(function (x) { return x.id !== p.id; }); },
   bukaSemula: function (D, p) { D.jawapan = D.jawapan.filter(function (x) { return !(x.ticketId === p.ticketId && (!p.userId || x.userId === p.userId)); }); },
   simpanTasmieBanyak: function (D, p) { p.userIds.forEach(function (id, i) { upsert(D.tasmie, { id: p.clientId + '-' + i, userId: id, tajuk: p.tajuk, bahagian: p.bahagian, tahap: p.tahap, catatan: p.catatan, tarikh: p.tarikh, masa: new Date().toISOString() }); }); },
   simpanTasmie: function (D, p) { upsert(D.tasmie, { id: p.clientId, userId: p.userId, tajuk: p.tajuk, bahagian: p.bahagian, tahap: p.tahap, catatan: p.catatan, tarikh: p.tarikh, masa: p._masa }); },
@@ -1346,7 +1355,7 @@ function tools() {
     '<button class="btn icon-btn" data-a="refresh" aria-label="' + t('refresh') + '" title="' + t('refresh') + '">' + ic('refresh') + '</button>' +
     '<button class="btn icon-btn" data-a="logout" aria-label="' + t('logout') + '" title="' + t('logout') + '">' + ic('out') + '</button>';
 }
-function brand() { return '<div class="brand"><span class="logo">' + ic('book', 20) + '</span><div style="min-width:0"><b>' + h(school()) + '</b></div></div>'; }
+function brand() { return '<div class="brand"><img class="logo" src="img/logo.png" alt="" width="44" height="44"><div style="min-width:0"><b>' + h(school()) + '</b></div></div>'; }
 
 /** soft = kemas kini daripada server: jangan ganggu pengguna yang sedang menaip. */
 function render(soft) {
@@ -1583,7 +1592,11 @@ function ticketFields(tk, f, fname, ro) {
   var attr = function (k) { return ' data-f="' + fname + '" data-k="' + k + '"' + dis; };
   if (tk.jenis === 'kuiz') {
     if (s.pautan) out += embedBox(s.pautan);
-    if (s.pautan && !(s.senarai || []).length) out += '<label class="f">' + t('myScore') + '<input' + attr('skor') + ' value="' + h(f.skor || '') + '" maxlength="40"></label>';
+    if (s.pautan && !(s.senarai || []).length) {
+      out += '<label class="f">' + t('scoreReq') + ' *<input' + attr('skor') + ' value="' + h(f.skor || '') + '" maxlength="40"></label>' +
+        '<div class="f"><label>' + t('shotLbl') + ' *<input type="file" accept="image/*" data-file="' + fname + '"' + dis + '></label>' +
+        (f.fail ? '<b class="tone small">' + h(f.fail.nama) + '</b>' : '') + '</div>';
+    }
     out += (s.senarai || []).map(function (q, i) {
       var opts = q.type === 'tf' ? [['Betul', t('true')], ['Salah', t('false')]] : (q.options || []).map(function (o) { return [o, o]; });
       return '<fieldset class="stack tight" style="border:0"><legend dir="auto"><b>' + (i + 1) + '. ' + h(q.q) + '</b> <span class="small muted">(' + h(q.marks) + ')</span></legend>' + embedBox(q.url) +
@@ -1684,7 +1697,9 @@ function answeredView(tk, j, teacher) {
   if (j.pending) return '<p class="banner">' + (tk.jenis === 'kuiz' ? t('marking') : t('saving')) + '</p>';
   var a = j.jawapan || {}, out = '<div class="row">' + lbl('b-ok', t('submitted')) + (j.penuh ? '<b class="tone">' + t('score', { a: j.markah, b: j.penuh }) + '</b>' : '') + (a.semakan ? lbl('b-ok', t('checked')) : '') + '</div>' +
     (!teacher && a.semakan && a.semakan.ulasan ? '<p class="banner"><b>' + t('teacherNote') + ':</b> ' + h(a.semakan.ulasan) + '</p>' : '') +
-    (a.skor ? '<p><b>' + t('myScore') + ':</b> ' + h(a.skor) + '</p>' : '');
+    (a.skor ? '<p><b>' + t('scoreReq').replace(/\s*\(.*\)$/, '') + ':</b> ' + h(a.skor) + '</p>' : '') +
+    (j.fileId ? '<div><button class="btn" data-a="file" data-j="jawapan" data-v="' + h(j.id) + '">' + ic('image', 16) + t('shotView') + '</button></div>' : '') +
+    (teacher && j.id ? '<div><button class="btn sm bad" data-a="delAns" data-v="' + h(j.id) + '">' + t('ansDel') + '</button></div>' : '');
   if (tk.jenis === 'kuiz') {
     var key = teacher ? (tk.soalan.senarai || []).map(function (q) { return q.answer; }) : S.kunci[tk.id];
     var show = function (v, q) { return q.type === 'tf' ? t(v === 'Salah' ? 'false' : 'true') : v; };
@@ -1951,12 +1966,12 @@ VIEWS.dash = function (root) {
       stat(t('stampsGiven'), D.stamp.length, t('todayN', { n: todayStamps }), 'gold') +
       stat(t('pendingReview'), D.kerja.filter(function (k) { return k.status === 'menunggu'; }).length, '') + '</div>' +
       dkDashProgram() + lawatanCard() +
-      '<div class="split rev"><section class="card solid stack"><div class="row between"><h2>' + t('trend') + '</h2><span class="small"><span class="tone">■</span> ' + t('submissions') + ' <span class="gold">■</span> ' + t('stamps') + '</span></div>' + chart(groups, true) + '</section>' +
-      tasmieDash(f) + '<section class="card solid stack"><div class="row between"><h2>' + t('notYet') + '</h2>' + lbl('b-warn', String(missing.length)) + '</div>' +
+      '<div class="split rev"><div class="stack"><section class="card solid stack"><div class="row between"><h2>' + t('trend') + '</h2><span class="small"><span class="tone">■</span> ' + t('submissions') + ' <span class="gold">■</span> ' + t('stamps') + '</span></div>' + chart(groups, true) + '</section>' +
+      '<section class="card solid stack"><div class="row between"><h2>' + t('notYet') + '</h2>' + lbl('b-warn', String(missing.length)) + '</div>' +
       '<select data-f="dash" data-k="kelas" aria-label="' + t('cls') + '">' + classOpts(f.kelas) + '</select>' +
       (!today ? '<p class="empty">' + t('noToday') + '</p>' : missing.length ? '<ul class="list" style="max-height:320px;overflow:auto">' + missing.map(function (u) {
         return '<li><div>' + h(u.nama) + '<div class="small muted">' + h(className(u.kelasId)) + '</div></div>' + lbl('b-warn', t('todo')) + '</li>';
-      }).join('') + '</ul>' : '<p class="empty">' + t('allSent') + '</p>') + '</section></div></div>'
+      }).join('') + '</ul>' : '<p class="empty">' + t('allSent') + '</p>') + '</section></div>' + tasmieDash(f) + '</div></div>'
   });
 };
 
@@ -2561,7 +2576,12 @@ var A = {
     if (tk.jenis === 'kuiz') {
       var n = (tk.soalan.senarai || []).length;
       for (var i = 0; i < n; i++) if (!String((f.pilihan || [])[i] || '').trim()) return toast(t('answerAll'), true);
-      j = { pilihan: f.pilihan, skor: f.skor || '' };
+      if (tk.soalan.pautan && !n) {
+        if (!String(f.skor || '').trim()) return toast(t('scoreNeed'), true);
+        if (!f.fail) return toast(t('shotNeed'), true);
+        fail = f.fail;
+      }
+      j = { pilihan: f.pilihan, skor: String(f.skor || '').trim() };
     } else if (isPass(tk) && tk.soalan.medan) {
       var isi = tk.soalan.medan.map(function (m, i) { return ((f.medan || [])[i] || '').trim(); });
       if (isi.some(function (x) { return !x; })) return toast(t('fillAll'), true);
@@ -2587,6 +2607,10 @@ var A = {
     if (!auto) ticketSound(tk);
     if (tp.objektif.length) toast(t('waitReview'));
     if (auto) { S.rwWait = { tk: tk, tp: tp }; toast(t('rwChecking')); } else rewardShow(tk, tp);   // kuiz bermarkah: tunggu keputusan server
+  },
+  delAns: function (el) {
+    var id = val(el);
+    confirmBox(t('ansDelHint'), t('ansDel'), function () { S.forms.review.jid = ''; send('padamJawapan', { id: id }); });
   },
   sendWork: function (el) {
     var id = val(el), f = S.forms['work_' + id], url = (f.url || '').trim();
