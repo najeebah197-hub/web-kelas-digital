@@ -416,6 +416,25 @@ var T = {
   dkEmptyG: ['Belum ada fail. Muat naik fail Word, Excel, PDF atau lain-lain; fail kekal seperti asal.', 'No files yet. Upload Word, Excel, PDF or any file; files stay exactly as they are.', 'لا توجد ملفات بعد. ارفع ملف Word أو Excel أو PDF أو غيرها؛ تبقى الملفات كما هي.'],
   dkEmptyV: ['Belum ada fail.', 'No files yet.', 'لا توجد ملفات بعد.'],
   dkOpen: ['Buka', 'Open', 'فتح'],
+  tabKal: ['Kalendar', 'Calendar', 'التقويم'],
+  kalTitle: ['Kalendar JPI 2027', 'JPI Calendar 2027', 'تقويم JPI 2027'],
+  kalSched: ['Jadual Penggal', 'Term Schedule', 'جدول الفصول الدراسية'],
+  kalBreak: ['Cuti Penggal', 'Term Holidays', 'إجازات الفصول'],
+  kalPub: ['Cuti Kelepasan Awam', 'Public Holidays', 'الإجازات الرسمية'],
+  kalExam: ['Peperiksaan Awam', 'Public Examinations', 'الامتحانات العامة'],
+  kalWhat: ['Perkara', 'Item', 'البند'],
+  kalFrom: ['Dari', 'From', 'من'],
+  kalTo: ['Hingga', 'To', 'إلى'],
+  kalDays: ['Hari', 'Days', 'أيام'],
+  kalHijri: ['Hijri', 'Hijri', 'هجري'],
+  kalDate: ['Tarikh', 'Date', 'التاريخ'],
+  kalInTerm: ['Sekarang: {n}', 'Now: {n}', 'الآن: {n}'],
+  kalOff: ['Tiada dalam penggal (cuti)', 'Not in term (holiday)', 'خارج الفصل (إجازة)'],
+  kalNext: ['Seterusnya: {n} — {d}', 'Next: {n} — {d}', 'التالي: {n} — {d}'],
+  kalSrc: ['Sumber: Kalendar JPI 2027, Kementerian Hal Ehwal Ugama.', 'Source: JPI Calendar 2027, Ministry of Religious Affairs.', 'المصدر: تقويم JPI 2027، وزارة الشؤون الدينية.'],
+  kalOpen: ['Buka kalendar rasmi (PDF)', 'Open official calendar (PDF)', 'فتح التقويم الرسمي (PDF)'],
+  kalCN: ['Tarikh cuti ganti dan peristiwa lain: rujuk kalendar rasmi.', 'Replacement holidays and other events: see the official calendar.', 'الإجازات البديلة وأحداث أخرى: راجع التقويم الرسمي.'],
+  dkAddSame: ['Tambah lesson (Minggu {n})', 'Add lesson (Week {n})', 'إضافة درس (الأسبوع {n})'],
   dkDup: ['Duplikasi fail ini', 'Duplicate this file', 'نسخ هذا الملف'],
   dkDuped: ['Salinan dibuat.', 'Copy created.', 'تم إنشاء نسخة.'],
   dkCopy: ['salinan', 'copy', 'نسخة'],
@@ -1338,8 +1357,8 @@ function endSession(code) {
    ===================================================================== */
 var NAV = {
   pelajar: [['home', 'home', 'home'], ['pautan', 'link', 'dlTitle'], ['tasmieku', 'mic', 'tasmie'], ['passport', 'award', 'passport'], ['records', 'list', 'records'], ['ranks', 'trophy', 'leaderboard']],
-  guru: [['dash', 'home', 'dashboard'], ['rancang', 'doc', 'tabRancang'], ['program', 'cal', 'tabProgram'], ['pautan', 'link', 'dlTitle'], ['topics', 'book', 'topics'], ['builder', 'ticket', 'tickets'], ['tasmie', 'mic', 'tasmie'], ['review', 'check', 'review'], ['lawatan', 'star', 'lwTab'], ['reports', 'chart', 'reports'], ['settings', 'gear', 'settings']],
-  pelawat: [['dash', 'home', 'dashboard'], ['rancang', 'doc', 'tabRancang'], ['program', 'cal', 'tabProgram'], ['pautan', 'link', 'dlTitle'], ['topics', 'book', 'topics'], ['review', 'check', 'review'], ['reports', 'chart', 'reports']]
+  guru: [['dash', 'home', 'dashboard'], ['kalendar', 'cal', 'tabKal'], ['rancang', 'doc', 'tabRancang'], ['program', 'cal', 'tabProgram'], ['pautan', 'link', 'dlTitle'], ['topics', 'book', 'topics'], ['builder', 'ticket', 'tickets'], ['tasmie', 'mic', 'tasmie'], ['review', 'check', 'review'], ['lawatan', 'star', 'lwTab'], ['reports', 'chart', 'reports'], ['settings', 'gear', 'settings']],
+  pelawat: [['dash', 'home', 'dashboard'], ['kalendar', 'cal', 'tabKal'], ['rancang', 'doc', 'tabRancang'], ['program', 'cal', 'tabProgram'], ['pautan', 'link', 'dlTitle'], ['topics', 'book', 'topics'], ['review', 'check', 'review'], ['reports', 'chart', 'reports']]
 };
 var PARENT = { topic: { pelajar: 'home', guru: 'topics', pelawat: 'topics' }, edit: { guru: 'topics' } };
 
@@ -5143,11 +5162,12 @@ function dkLessonHtml(id, L, i, guru) {
     var v = dkFieldVal(id, f, L.tbl), full = longs[f.nlabel] || v.indexOf('\n') >= 0 || v.length > 40;
     var sp = guru ? dkSpecial(id, i, f, v) : '';
     if (sp) full = false;
+    var wide = sp && (f.nlabel === 'التاريخ الهجري' || f.nlabel === 'التاريخ المسيحي');
     var inner = sp ? sp : guru
       ? '<textarea class="dk-in" data-doc="' + h(id) + '" data-dk="' + L.tbl + '|' + f.row + '|' + f.cell + '" data-n="' + h(f.nlabel) + '" rows="' + Math.min(10, Math.max(1, v.split('\n').length + (full ? 1 : 0))) + '" dir="auto">' + h(v) + '</textarea>'
       : '<div class="dk-v" dir="auto">' + (h(v) || '<span class="muted">—</span>') + '</div>';
     var extra = guru && f.nlabel === 'تطبيق السلوك المحمودة' ? ' <button type="button" class="btn sm dk-idea" data-a="dkAkhlak" data-v="' + h(id) + '" data-l="' + i + '">💡 ' + t('dkAkhlakNew') + '</button>' : '';
-    return '<label class="f dk-f' + (full ? ' dk-full' : '') + '"><span dir="auto">' + h(f.label) + extra + '</span>' + inner + '</label>';
+    return '<label class="f dk-f' + (full ? ' dk-full' : '') + (wide ? ' dk-w2' : '') + '"><span dir="auto">' + h(f.label) + extra + '</span>' + inner + '</label>';
   }).join('');
   var ctl = '';
   if (guru) {
@@ -5187,7 +5207,9 @@ function dkDetail(jenis, id) {
   var n = dkEdits(id).length || (c.dirty ? 1 : 0);
   var down = !guru ? '' : '<button class="btn" data-a="dkDown" data-v="' + h(id) + '">' + ic('download', 16) + (n ? t('dkDownEdit') : t('dkDown')) + '</button>';
   if (c.kind === 'docx' && c.an.lessons.length) {
-    bar = '<div class="row dk-bar">' + down + (guru ? '<button class="btn pri" data-a="dkSave" data-v="' + h(id) + '"' + (n ? '' : ' disabled') + '>' + t('dkSave') + '</button><button class="btn" data-a="dkAddLesson" data-v="' + h(id) + '">➕ ' + t('dkAddLesson') + '</button>' : '') +
+    var op0 = DK.openL[id], ctxW = op0 !== undefined && c.an.lessons[op0] ? dkLessonWeek(id, c.an.lessons[op0]) : dkFolders(id, c).sel;
+    if (ctxW === '*') ctxW = '';
+    bar = '<div class="row dk-bar">' + down + (guru ? '<button class="btn pri" data-a="dkSave" data-v="' + h(id) + '"' + (n ? '' : ' disabled') + '>' + t('dkSave') + '</button><button class="btn" data-a="dkAddLesson" data-w="' + h(ctxW) + '" data-v="' + h(id) + '">➕ ' + (ctxW ? t('dkAddSame', { n: ctxW }) : t('dkAddLesson')) + '</button><button class="btn" data-a="dkDup" data-v="' + h(id) + '">⧉ ' + t('dkDup') + '</button>' : '') +
       (n && guru ? '<span class="small gold">' + t('dkEdited') + '</span>' : '') + '</div>' + (guru ? '<p class="small muted">' + t('dkEditHint') + '</p>' : '');
     var many = c.an.lessons.length > 1, op = DK.openL[id], L0 = op !== undefined ? c.an.lessons[op] : null;
     if (L0) { L0.canDel = many; return bar + '<div class="row"><button class="btn" data-a="dkClose" data-v="' + h(id) + '">' + ic('back', 16) + t('dkBack') + '</button></div>' + dkLessonHtml(id, L0, op, guru); }
@@ -5202,6 +5224,67 @@ function dkDetail(jenis, id) {
   if (c.kind === 'img') return bar + '<img class="dk-img" alt="' + h(meta.nama) + '" src="' + h(c.url) + '">';
   return bar + '<p class="muted">' + t('dkNoPrev') + '</p>';
 }
+var KAL = {
+  terms: [['I', '2027-01-04', '2027-02-24', 33], ['II', '2027-03-15', '2027-05-29', 54], ['III', '2027-06-08', '2027-08-07', 43], ['IV', '2027-08-23', '2027-11-30', 72]],
+  breaks: [['2027-02-25', '2027-03-14', 18], ['2027-05-30', '2027-06-07', 9], ['2027-08-08', '2027-08-22', 15], ['2027-12-01', '2027-12-31', 31]],
+  pub: [
+    [['Awal Tahun Masihi', 'New Year\'s Day', 'رأس السنة الميلادية'], '2027-01-01', '', '22 Rejab 1448'],
+    [['Israk dan Mikraj', 'Isra\' and Mi\'raj', 'الإسراء والمعراج'], '2027-01-06', '', '27 Rejab 1448'],
+    [['Tahun Baru Cina', 'Chinese New Year', 'رأس السنة الصينية'], '2027-02-06', '', ''],
+    [['Awal Ramadhan', 'First of Ramadhan', 'أول رمضان'], '2027-02-08', '', '1 Ramadhan 1448'],
+    [['Hari Kebangsaan Ke-81', 'National Day (81st)', 'اليوم الوطني الحادي والثمانون'], '2027-02-23', '', ''],
+    [['Nuzul Al-Quran', 'Nuzul Al-Quran', 'نزول القرآن'], '2027-02-24', '', '17 Ramadhan 1448'],
+    [['Hari Raya Aidil Fitri', 'Hari Raya Aidil Fitri', 'عيد الفطر'], '2027-03-10', '2027-03-13', '1–4 Syawal 1448'],
+    [['Hari Raya Aidil Adha', 'Hari Raya Aidil Adha', 'عيد الأضحى'], '2027-05-17', '', '10 Zulhijjah 1448'],
+    [['Awal Muharam (Ilal Hijrah 1449)', 'Islamic New Year 1449', 'رأس السنة الهجرية 1449'], '2027-06-07', '', '1 Muharam 1449'],
+    [['Hari Keputeraan KDYMM', 'Sultan\'s Birthday', 'عيد ميلاد جلالة السلطان'], '2027-07-15', '', ''],
+    [['Maulud Nabi', 'Prophet\'s Birthday', 'المولد النبوي'], '2027-08-16', '', '13 Rabiulawal 1449'],
+    [['Hari Krismas', 'Christmas Day', 'عيد الميلاد'], '2027-12-25', '', '26 Rejab 1449']
+  ],
+  exam: [
+    [['O Level / IGCSE Brunei-Cambridge (Mei/Jun)', 'Brunei-Cambridge O Level / IGCSE (May/June)', 'O Level / IGCSE بروناي-كامبريدج (مايو/يونيو)'], '2027-04-26', '2027-06-11'],
+    [['SPUB (bertulis)', 'SPUB (written)', 'SPUB (كتابي)'], '2027-07-12', '2027-08-04'],
+    [['STPUB (bertulis)', 'STPUB (written)', 'STPUB (كتابي)'], '2027-08-25', '2027-09-08'],
+    [['Pra-STPUB (bertulis)', 'Pre-STPUB (written)', 'ما قبل STPUB (كتابي)'], '2027-09-09', '2027-09-18'],
+    [['O Level / IGCSE Brunei-Cambridge (Okt/Nov)', 'Brunei-Cambridge O Level / IGCSE (Oct/Nov)', 'O Level / IGCSE بروناي-كامبريدج (أكتوبر/نوفمبر)'], '2027-09-28', '2027-11-12'],
+    [['PSR', 'PSR', 'PSR'], '2027-10-07', '2027-10-13'],
+    [['SSSRU (bertulis)', 'SSSRU (written)', 'SSSRU (كتابي)'], '2027-11-10', '2027-11-24']
+  ]
+};
+function kalToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function kalFmt(iso) {
+  var d = new Date(iso + 'T12:00:00'), loc = lang === 'ar' ? 'ar' : lang === 'en' ? 'en-GB' : 'ms-BN';
+  try { return d.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', numberingSystem: 'latn' }); } catch (e) { return iso; }
+}
+function langIdx() { return LANGS.indexOf(lang); }
+function kalNm(x) { return x[langIdx()]; }
+function kalRange(a, b, today) { return today >= a && today <= (b || a); }
+function kalView(root) {
+  var today = kalToday(), L = langIdx();
+  var tbl = function (head, rows) { return '<div class="dc-wrap"><table class="dc-tbl dk-prog"><thead><tr>' + head.map(function (x) { return '<th>' + h(x) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>'; };
+  var inTerm = KAL.terms.filter(function (x) { return kalRange(x[1], x[2], today); })[0];
+  var status = inTerm ? t('kalInTerm', { n: (lang === 'ar' ? 'الفصل ' : lang === 'en' ? 'Term ' : 'Penggal ') + inTerm[0] }) : t('kalOff');
+  var ev = [];
+  KAL.pub.forEach(function (x) { ev.push([x[1], kalNm(x[0])]); });
+  KAL.exam.forEach(function (x) { ev.push([x[1], kalNm(x[0])]); });
+  KAL.terms.forEach(function (x) { ev.push([x[1], (lang === 'ar' ? 'الفصل ' : lang === 'en' ? 'Term ' : 'Penggal ') + x[0]]); });
+  ev = ev.filter(function (x) { return x[0] > today; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+  var nx = ev[0] ? '<span class="chip">' + t('kalNext', { n: ev[0][1], d: kalFmt(ev[0][0]) }) + '</span>' : '';
+  var rT = KAL.terms.map(function (x) { return '<tr' + (kalRange(x[1], x[2], today) ? ' class="dk-now"' : '') + '><td><b>' + (lang === 'ar' ? 'الفصل ' : lang === 'en' ? 'Term ' : 'Penggal ') + x[0] + '</b></td><td dir="auto">' + kalFmt(x[1]) + '</td><td dir="auto">' + kalFmt(x[2]) + '</td><td class="num">' + x[3] + '</td></tr>'; }).join('');
+  var rB = KAL.breaks.map(function (x) { return '<tr' + (kalRange(x[0], x[1], today) ? ' class="dk-now"' : '') + '><td dir="auto">' + kalFmt(x[0]) + '</td><td dir="auto">' + kalFmt(x[1]) + '</td><td class="num">' + x[2] + '</td></tr>'; }).join('');
+  var rP = KAL.pub.map(function (x) { return '<tr' + (kalRange(x[1], x[2], today) ? ' class="dk-now"' : '') + '><td><b>' + h(kalNm(x[0])) + '</b></td><td dir="auto">' + kalFmt(x[1]) + (x[2] ? ' – ' + kalFmt(x[2]) : '') + '</td><td dir="auto">' + h(x[3]) + '</td></tr>'; }).join('');
+  var rE = KAL.exam.map(function (x) { return '<tr' + (kalRange(x[1], x[2], today) ? ' class="dk-now"' : '') + '><td><b>' + h(kalNm(x[0])) + '</b></td><td dir="auto">' + kalFmt(x[1]) + '</td><td dir="auto">' + kalFmt(x[2]) + '</td></tr>'; }).join('');
+  layout(root, 'kal|' + lang + role(), '<div data-r="a"></div>', {
+    a: '<div class="stack" style="gap:16px">' + banner() + '<div class="row between"><h1 dir="auto">' + t('kalTitle') + '</h1><a class="btn" href="https://www.mora.gov.bn/wp-content/uploads/2026/12/KALENDAR-JPI-2027.pdf" target="_blank" rel="noopener">' + ic('link', 16) + t('kalOpen') + '</a></div>' +
+      '<div class="row"><span class="chip gold">' + status + '</span>' + nx + '</div>' +
+      '<section class="card solid stack"><h2>' + t('kalSched') + '</h2>' + tbl([t('kalWhat'), t('kalFrom'), t('kalTo'), t('kalDays')], rT) + '</section>' +
+      '<section class="card solid stack"><h2>' + t('kalBreak') + '</h2>' + tbl([t('kalFrom'), t('kalTo'), t('kalDays')], rB) + '</section>' +
+      '<section class="card solid stack"><h2>' + t('kalPub') + '</h2>' + tbl([t('kalWhat'), t('kalDate'), t('kalHijri')], rP) + '</section>' +
+      '<section class="card solid stack"><h2>' + t('kalExam') + '</h2>' + tbl([t('kalWhat'), t('kalFrom'), t('kalTo')], rE) + '</section>' +
+      '<p class="small muted" dir="auto">' + t('kalSrc') + ' ' + t('kalCN') + '</p></div>'
+  });
+}
+VIEWS.kalendar = function (root) { kalView(root); };
 function dkView(jenis, root) {
   var guru = role() === 'guru', list = dkList(jenis), sel = DK.sel[jenis];
   if (!sel || !by(list, sel)) sel = DK.sel[jenis] = list.length ? list[0].id : '';
@@ -5294,8 +5377,11 @@ function dkActions() {
     var id = val(el), c = DK.cache[id]; if (!c || !c.u8 || DK.busy || role() !== 'guru') return;
     DK.busy = true;
     var ed = dkEdits(id), base = ed.length ? DOKUMEN.buildDocx(c.u8, ed) : Promise.resolve(c.u8);
+    var wkWant = String(el.getAttribute('data-w') || '').replace(/\D/g, '');
     base.then(function (u) { return DOKUMEN.addLesson(u); }).then(function (u) { c.u8 = u; return DOKUMEN.analyse(u); }).then(function (an) {
-      c.an = an; c.dirty = true; DK.ed[id] = {}; DK.busy = false; DK.openL[id] = an.lessons.length - 1; DK.wk[id] = dkLessonWeek(id, an.lessons[an.lessons.length - 1]); toast(t('dkLessonAdded')); render(); window.scrollTo(0, 0);
+      c.an = an; c.dirty = true; DK.ed[id] = {}; DK.busy = false; DK.openL[id] = an.lessons.length - 1;
+      if (wkWant) dkPut(id, an.lessons[an.lessons.length - 1], 'الأسبوع', [wkWant], false);
+      DK.wk[id] = dkLessonWeek(id, an.lessons[an.lessons.length - 1]); toast(t('dkLessonAdded')); render(); window.scrollTo(0, 0);
     }).catch(function () { DK.busy = false; toast(t('dkErr'), true); });
   };
   A.dkDelLesson = function (el) {
