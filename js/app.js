@@ -416,6 +416,15 @@ var T = {
   dkEmptyG: ['Belum ada fail. Muat naik fail Word, Excel, PDF atau lain-lain; fail kekal seperti asal.', 'No files yet. Upload Word, Excel, PDF or any file; files stay exactly as they are.', 'لا توجد ملفات بعد. ارفع ملف Word أو Excel أو PDF أو غيرها؛ تبقى الملفات كما هي.'],
   dkEmptyV: ['Belum ada fail.', 'No files yet.', 'لا توجد ملفات بعد.'],
   dkOpen: ['Buka', 'Open', 'فتح'],
+  dkDup: ['Duplikasi fail ini', 'Duplicate this file', 'نسخ هذا الملف'],
+  dkDuped: ['Salinan dibuat.', 'Copy created.', 'تم إنشاء نسخة.'],
+  dkCopy: ['salinan', 'copy', 'نسخة'],
+  dkPickWk: ['— minggu —', '— week —', '— الأسبوع —'],
+  dkPickDay: ['— hari —', '— day —', '— اليوم —'],
+  dkHjD: ['Hari', 'Day', 'اليوم'],
+  dkHjM: ['Bulan', 'Month', 'الشهر'],
+  dkHjY: ['Tahun', 'Year', 'السنة'],
+  dkDateAuto: ['Pilih tarikh Masihi: hari dan tarikh Hijri diisi automatik.', 'Pick the Gregorian date: day and Hijri date fill in automatically.', 'اختر التاريخ الميلادي: يُملأ اليوم والتاريخ الهجري تلقائيًا.'],
   dkDown: ['Muat turun', 'Download', 'تنزيل'],
   dkDownEdit: ['Muat turun Word (disunting)', 'Download Word (edited)', 'تنزيل Word (بعد التعديل)'],
   dkSave: ['Simpan ke fail', 'Save to file', 'حفظ في الملف'],
@@ -5063,6 +5072,61 @@ function dkLessonCard(id, L, i) {
     '<span class="small muted" dir="auto">' + h(head) + '</span><span class="dk-lt" dir="auto">' + (h(g('الموضوع')) || '—') + '</span>' +
     '<span class="small" dir="auto">' + h(g('الفصل')) + '</span><span class="small muted" dir="auto">' + h([g('الحصة') ? t('dkPeriodNo') + ' ' + g('الحصة') : '', g('الوقت')].filter(Boolean).join(' · ')) + '</span></button>';
 }
+var DK_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+var DK_GM = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+var DK_HM = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+function dkLatin(x) { return String(x || '').replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x660; }); }
+function dkNa(x) { return String(x || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/الثاني/g, 'الاخر').replace(/الثانيه/g, 'الاخره').replace(/\s+/g, ' ').trim(); }
+function dkIdx(list, name) { var n = dkNa(name); for (var i = 0; i < list.length; i++) if (dkNa(list[i]) === n) return i; return -1; }
+function dkParseGreg(txt) {
+  var m = dkLatin(txt).match(/(\d{1,2})\s+([^\d\s]+)\s+(\d{4})/); if (!m) return '';
+  var k = dkIdx(DK_GM, m[2]); if (k < 0) return '';
+  return m[3] + '-' + ('0' + (k + 1)).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+}
+function dkFmtGreg(iso) { var p = iso.split('-'); return Number(p[2]) + ' ' + DK_GM[Number(p[1]) - 1] + ' ' + p[0] + 'م'; }
+function dkParseHj(txt) {
+  var m = dkLatin(txt).match(/(\d{1,2})\s+(.+?)\s+(\d{4})\s*(\S*)/); if (!m) return { d: 0, m: -1, y: 0, suf: 'هـ' };
+  return { d: Number(m[1]), m: dkIdx(DK_HM, m[2]), y: Number(m[3]), suf: m[4] || 'هـ' };
+}
+function dkFmtHj(o) { return o.d + ' ' + DK_HM[o.m] + ' ' + o.y + (o.suf || 'هـ'); }
+function dkHjFromIso(iso) {
+  try {
+    var p = iso.split('-'), dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12);
+    var parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(dt), o = {};
+    parts.forEach(function (x) { o[x.type] = x.value; });
+    return { d: Number(o.day), m: Number(o.month) - 1, y: parseInt(o.year, 10) };
+  } catch (e) { return null; }
+}
+function dkOpts(list, cur, ph) {
+  var o = '<option value="">' + h(ph) + '</option>';
+  list.forEach(function (x, k) { o += '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + h(x) + '</option>'; });
+  return o;
+}
+/** Kawalan khas (guru): minggu/hari dropdown, tarikh Masihi dan Hijri dipilih, bukan ditaip. */
+function dkSpecial(id, i, f, v) {
+  var at = ' data-doc="' + h(id) + '" data-l="' + i + '"';
+  if (f.nlabel === 'الأسبوع') {
+    var n = Number(dkLatin(v).replace(/\D/g, '')) || 0, o = '<option value="">' + t('dkPickWk') + '</option>';
+    for (var w = 1; w <= 40; w++) o += '<option value="' + w + '"' + (w === n ? ' selected' : '') + '>' + w + '</option>';
+    if (v && !n) o += '<option value="raw" selected>' + h(v) + '</option>';
+    return '<select class="dk-sp" data-sp="wk"' + at + '>' + o + '</select>';
+  }
+  if (f.nlabel === 'اليوم') {
+    var di = dkIdx(DK_DAYS, v), od = dkOpts(DK_DAYS, di, t('dkPickDay'));
+    if (v && di < 0) od += '<option value="raw" selected>' + h(v) + '</option>';
+    return '<select class="dk-sp" data-sp="day"' + at + '>' + od + '</select>';
+  }
+  if (f.nlabel === 'التاريخ المسيحي') return '<input type="date" class="dk-sp" data-sp="greg" value="' + h(dkParseGreg(v)) + '"' + at + '>' + (dkParseGreg(v) ? '' : (v ? '<span class="small muted" dir="auto">' + h(v) + '</span>' : ''));
+  if (f.nlabel === 'التاريخ الهجري') {
+    var hj = dkParseHj(v), dd = '<option value="">' + t('dkHjD') + '</option>', yy = '<option value="">' + t('dkHjY') + '</option>', y0 = hj.y || 1447;
+    for (var a = 1; a <= 30; a++) dd += '<option value="' + a + '"' + (a === hj.d ? ' selected' : '') + '>' + a + '</option>';
+    for (var b = y0 - 3; b <= y0 + 5; b++) yy += '<option value="' + b + '"' + (b === hj.y ? ' selected' : '') + '>' + b + '</option>';
+    return '<span class="row dk-hj" data-suf="' + h(hj.suf) + '"><select class="dk-sp" data-sp="hd"' + at + ' aria-label="' + t('dkHjD') + '">' + dd + '</select>' +
+      '<select class="dk-sp" data-sp="hm"' + at + ' aria-label="' + t('dkHjM') + '">' + dkOpts(DK_HM, hj.m, t('dkHjM')) + '</select>' +
+      '<select class="dk-sp" data-sp="hy"' + at + ' aria-label="' + t('dkHjY') + '">' + yy + '</select></span>';
+  }
+  return '';
+}
 function dkLessonHtml(id, L, i, guru) {
   var get = function (n) { return L.fields.filter(function (f) { return f.nlabel === n; })[0]; };
   var wk = get('الأسبوع'), dy = get('اليوم'), dt = get('التاريخ المسيحي');
@@ -5077,7 +5141,9 @@ function dkLessonHtml(id, L, i, guru) {
   }
   var fields = L.fields.map(function (f) {
     var v = dkFieldVal(id, f, L.tbl), full = longs[f.nlabel] || v.indexOf('\n') >= 0 || v.length > 40;
-    var inner = guru
+    var sp = guru ? dkSpecial(id, i, f, v) : '';
+    if (sp) full = false;
+    var inner = sp ? sp : guru
       ? '<textarea class="dk-in" data-doc="' + h(id) + '" data-dk="' + L.tbl + '|' + f.row + '|' + f.cell + '" data-n="' + h(f.nlabel) + '" rows="' + Math.min(10, Math.max(1, v.split('\n').length + (full ? 1 : 0))) + '" dir="auto">' + h(v) + '</textarea>'
       : '<div class="dk-v" dir="auto">' + (h(v) || '<span class="muted">—</span>') + '</div>';
     var extra = guru && f.nlabel === 'تطبيق السلوك المحمودة' ? ' <button type="button" class="btn sm dk-idea" data-a="dkAkhlak" data-v="' + h(id) + '" data-l="' + i + '">💡 ' + t('dkAkhlakNew') + '</button>' : '';
@@ -5146,6 +5212,7 @@ function dkView(jenis, root) {
     var k = dkKind(d);
     return '<div class="card solid dk-file" aria-current="' + (d.id === sel) + '"><button class="dk-pick" data-a="dkOpen" data-v="' + h(d.id) + '"><span class="dk-em">' + dkEmoji(k, d.nama) + '</span><span class="dk-nm" dir="auto">' + h(d.nama) + '<br><span class="small muted">' + dkSize(d.saiz) + ' · ' + h(ymd(d.masa)) + '</span></span></button>' +
       '<div class="row">' + (guru ? '<button class="btn sm" data-a="dkDown" data-v="' + h(d.id) + '" aria-label="' + t('dkDown') + '" title="' + t('dkDown') + '">' + ic('download', 16) + '</button>' : '') +
+      (guru ? '<button class="btn sm" data-a="dkDup" data-v="' + h(d.id) + '" aria-label="' + t('dkDup') + '" title="' + t('dkDup') + '">⧉</button>' : '') +
       (guru ? '<button class="btn sm bad" data-a="dkDel" data-v="' + h(d.id) + '" aria-label="' + t('del') + '">🗑</button>' : '') + '</div></div>';
   }).join('') + '</div>' : '<p class="empty">' + t(guru ? 'dkEmptyG' : 'dkEmptyV') + '</p>';
   var up = guru ? '<div><input type="file" id="dkFile" data-j="' + jenis + '" multiple hidden><button class="btn pri" data-a="dkUp">' + ic('upload', 16) + t('dkUpload') + '</button></div>' : '';
@@ -5289,6 +5356,20 @@ function dkActions() {
       }, function () { toast(t('netErr'), true); });
     });
   };
+  A.dkDup = function (el) {
+    var id = val(el), m = by(S.data.dokumen, id); if (!m || DK.busy) return;
+    DK.busy = true; toast(t('dkUploading'));
+    dkLoad(id).then(function (c) {
+      if (!c || !c.u8) { DK.busy = false; return toast(t('dkErr'), true); }
+      var nm = m.nama, dot = nm.lastIndexOf('.'), base = dot > 0 ? nm.slice(0, dot) : nm, ext = dot > 0 ? nm.slice(dot) : '', k = 1, cand;
+      do { cand = base + ' (' + t('dkCopy') + (k > 1 ? ' ' + k : '') + ')' + ext; k++; } while ((S.data.dokumen || []).some(function (d) { return d.nama === cand; }));
+      return call('simpanDokumen', { clientId: uid(), jenis: m.jenis, fail: { nama: cand, mime: m.mime || DK_DOCX, data: DOKUMEN.toB64(c.u8) } }).then(function (r) {
+        DK.busy = false;
+        if (!r.ok) return toast(r.message, true);
+        S.data.dokumen = (S.data.dokumen || []).concat([r.data.dokumen]); DK.sel[m.jenis] = r.data.dokumen.id; DK.topics = null; DK.topicsKey = ''; toast(t('dkDuped')); render();
+      });
+    }).catch(function () { DK.busy = false; toast(t('netErr'), true); });
+  };
   A.dkDown = function (el) {
     var id = val(el), m = by(S.data.dokumen, id), ed = dkEdits(id);
     if (!m || role() !== 'guru') return;
@@ -5341,6 +5422,26 @@ document.addEventListener('change', function (e) {
     var li = Number(el.getAttribute('data-l')); DK.ak[id + '|' + li] = 0;
     put('تطبيق السلوك المحمودة', [DOKUMEN.akhlak(x.topik, 0)]);
     toast(t('dkFilled', { t: x.topik })); render();
+    return;
+  }
+  if (el.classList.contains('dk-sp')) {
+    var idS = el.getAttribute('data-doc'), cS = DK.cache[idS], LS = cS && cS.an && cS.an.lessons[Number(el.getAttribute('data-l'))], sp = el.getAttribute('data-sp');
+    if (!LS) return;
+    var fv = function (n) { var ff = LS.fields.filter(function (z) { return z.nlabel === n; })[0]; return ff ? dkFieldVal(idS, ff, LS.tbl) : ''; };
+    if (sp === 'wk') { if (el.value !== 'raw') dkPut(idS, LS, 'الأسبوع', [el.value], false); }
+    else if (sp === 'day') { if (el.value !== '' && el.value !== 'raw') dkPut(idS, LS, 'اليوم', [DK_DAYS[Number(el.value)]], false); }
+    else if (sp === 'greg') {
+      if (!el.value) return;
+      dkPut(idS, LS, 'التاريخ المسيحي', [dkFmtGreg(el.value)], false);
+      var pp = el.value.split('-'); dkPut(idS, LS, 'اليوم', [DK_DAYS[new Date(Number(pp[0]), Number(pp[1]) - 1, Number(pp[2]), 12).getDay()]], false);
+      var hj2 = dkHjFromIso(el.value); if (hj2) { hj2.suf = dkParseHj(fv('التاريخ الهجري')).suf; dkPut(idS, LS, 'التاريخ الهجري', [dkFmtHj(hj2)], false); }
+    } else {
+      var box = el.parentNode, pick = function (k) { return box.querySelector('[data-sp="' + k + '"]').value; };
+      if (pick('hd') && pick('hm') !== '' && pick('hy')) dkPut(idS, LS, 'التاريخ الهجري', [dkFmtHj({ d: Number(pick('hd')), m: Number(pick('hm')), y: Number(pick('hy')), suf: box.getAttribute('data-suf') })], false);
+      else return;
+    }
+    var bs = document.querySelector('[data-a="dkSave"]'); if (bs) bs.disabled = false;
+    render();
     return;
   }
   if (el.classList.contains('dk-cls')) {
