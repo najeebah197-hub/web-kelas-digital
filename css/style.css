@@ -731,8 +731,14 @@ body.rail .dock{inset-inline-start:auto;inset-inline-end:8px;bottom:12px}
 @keyframes rwSadIn{0%{opacity:0;transform:translateY(-120px) scale(.5)}60%{opacity:1;transform:translateY(8px) rotate(-8deg)}80%{transform:rotate(6deg)}100%{transform:none}}
 
 /* Pelan Mengajar / Program Kerja */
-.dk-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.dk-file{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px}
+.dk-files{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1100px){.dk-files{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.dk-files{grid-template-columns:minmax(0,1fr)}}
+.dk-mon{margin:14px 0 6px}
+.dk-topbar{padding:8px 12px;border-radius:12px;background:rgba(124,58,237,.08)}
+.dk-fb{justify-content:flex-end;gap:6px}
+.dk-file{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px;padding:10px 12px}
+.dk-file .dk-nm{overflow-wrap:anywhere;font-size:.9rem}
 .dk-file[aria-current="true"]{outline:2px solid var(--pri,#6d4cf5)}
 .dk-pick{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer;min-width:0;flex:1}
 .dk-em{font-size:28px}.dk-nm{overflow-wrap:anywhere;min-width:0}

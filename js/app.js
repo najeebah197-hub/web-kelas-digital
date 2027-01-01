@@ -444,6 +444,10 @@ var T = {
   kalOpen: ['Buka kalendar rasmi (PDF)', 'Open official calendar (PDF)', 'فتح التقويم الرسمي (PDF)'],
   kalCN: ['Tarikh cuti ganti dan peristiwa lain: rujuk kalendar rasmi.', 'Replacement holidays and other events: see the official calendar.', 'الإجازات البديلة وأحداث أخرى: راجع التقويم الرسمي.'],
   dkAddSame: ['Tambah lesson (Minggu {n})', 'Add lesson (Week {n})', 'إضافة درس (الأسبوع {n})'],
+  dkRen: ['Tukar nama fail', 'Rename file', 'تغيير اسم الملف'],
+  dkRenOk: ['Simpan nama', 'Save name', 'حفظ الاسم'],
+  dkRenDone: ['Nama fail dikemas kini.', 'File renamed.', 'تم تغيير اسم الملف.'],
+  dkRenName: ['Nama fail baharu', 'New file name', 'اسم الملف الجديد'],
   dkDup: ['Duplikasi fail ini', 'Duplicate this file', 'نسخ هذا الملف'],
   dkDuped: ['Salinan dibuat.', 'Copy created.', 'تم إنشاء نسخة.'],
   dkCopy: ['salinan', 'copy', 'نسخة'],
@@ -5155,6 +5159,10 @@ function dkSpecial(id, i, f, v) {
   }
   return '';
 }
+function dkTopicBar(id, L) {
+  var f = L.fields.filter(function (z) { return z.nlabel === 'الموضوع'; })[0], v = f ? String(dkFieldVal(id, f, L.tbl)).replace(/\s+/g, ' ').trim() : '';
+  return '<div class="dk-topbar" dir="auto"><span class="muted small">' + t('dkTopic') + ':</span> <b>' + (h(v) || '—') + '</b></div>';
+}
 function dkLessonHtml(id, L, i, guru) {
   var get = function (n) { return L.fields.filter(function (f) { return f.nlabel === n; })[0]; };
   var wk = get('الأسبوع'), dy = get('اليوم'), dt = get('التاريخ المسيحي');
@@ -5185,7 +5193,7 @@ function dkLessonHtml(id, L, i, guru) {
       ks.map(function (k) { return '<option value="' + h(k.id) + '">' + h(k.nama) + '</option>'; }).join('') + '</select></label>' +
       (L.canDel ? '<button class="btn sm bad" data-a="dkDelLesson" data-v="' + h(id) + '" data-l="' + i + '" aria-label="' + t('dkDelLesson') + '" title="' + t('dkDelLesson') + '">🗑</button>' : '') + '</div>';
   }
-  return '<section class="card solid stack dk-lesson"><div class="row between"><h3>' + t('dkLesson', { n: i + 1 }) + '</h3><span class="small muted" dir="auto">' + h(head) + '</span></div>' + auto + ctl + '<div class="dk-grid">' + fields + '</div></section>';
+  return '<section class="card solid stack dk-lesson"><div class="row between"><h3>' + t('dkLesson', { n: i + 1 }) + '</h3><span class="small muted" dir="auto">' + h(head) + '</span></div>' + dkTopicBar(id, L) + auto + ctl + '<div class="dk-grid">' + fields + '</div></section>';
 }
 function dkProgRows(rows, topics) {
   var cur = DOKUMEN.currentWeek(topics), out = '';
@@ -5241,7 +5249,7 @@ function kalLoc() { return lang === 'ar' ? 'ar-u-nu-arab' : lang === 'en' ? 'en-
 function kn(x) { return lang === 'ar' ? arDigits(String(x)) : String(x); }
 function kalFmt(iso, short) {
   var d = new Date(iso + 'T12:00:00');
-  try { return d.toLocaleDateString(kalLoc(), short ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return iso; }
+  try { return d.toLocaleDateString(kalLoc(), short ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(/الاثنين/g, 'الإثنين'); } catch (e) { return iso; }
 }
 function kalHj(iso) {
   var o = dkHjFromIso(iso); if (!o) return '';
@@ -5268,7 +5276,7 @@ function kalEntries() {
 function kalMonth(y, m, ents, today) {
   var loc = kalLoc(), first = new Date(y, m, 1, 12), dim = new Date(y, m + 1, 0).getDate(), off = first.getDay(), mn, wd = '', cells = '', p2 = function (n) { return ('0' + n).slice(-2); };
   try { mn = first.toLocaleDateString(loc, { month: 'long' }); } catch (e) { mn = String(m + 1); }
-  for (var i = 0; i < 7; i++) { var dd = new Date(2023, 0, 1 + i, 12), w; try { w = dd.toLocaleDateString(loc, { weekday: 'narrow' }); } catch (e2) { w = ''; } wd += '<span>' + h(w) + '</span>'; }
+  for (var i = 0; i < 7; i++) { var dd = new Date(2023, 0, 1 + i, 12), w; try { w = dd.toLocaleDateString(loc, { weekday: 'narrow' }).replace(/الاثنين/g, 'الإثنين'); } catch (e2) { w = ''; } wd += '<span>' + h(w) + '</span>'; }
   for (var k = 0; k < off; k++) cells += '<i></i>';
   var list = [];
   for (var d = 1; d <= dim; d++) {
@@ -5329,13 +5337,21 @@ function dkView(jenis, root) {
   if (sel && !DK.cache[sel]) dkLoad(sel);
   dkEnsureTopics();
   var title = t(jenis === 'rancang' ? 'tabRancang' : 'tabProgram');
-  var files = list.length ? '<div class="dk-files">' + list.map(function (d) {
+  var card = function (d) {
     var k = dkKind(d);
     return '<div class="card solid dk-file" aria-current="' + (d.id === sel) + '"><button class="dk-pick" data-a="dkOpen" data-v="' + h(d.id) + '"><span class="dk-em">' + dkEmoji(k, d.nama) + '</span><span class="dk-nm" dir="auto">' + h(d.nama) + '<br><span class="small muted">' + dkSize(d.saiz) + ' · ' + h(ymd(d.masa)) + '</span></span></button>' +
-      '<div class="row">' + (guru ? '<button class="btn sm" data-a="dkDown" data-v="' + h(d.id) + '" aria-label="' + t('dkDown') + '" title="' + t('dkDown') + '">' + ic('download', 16) + '</button>' : '') +
+      '<div class="row dk-fb">' + (guru ? '<button class="btn sm" data-a="dkRen" data-v="' + h(d.id) + '" aria-label="' + t('dkRen') + '" title="' + t('dkRen') + '">✏️</button>' : '') +
+      (guru ? '<button class="btn sm" data-a="dkDown" data-v="' + h(d.id) + '" aria-label="' + t('dkDown') + '" title="' + t('dkDown') + '">' + ic('download', 16) + '</button>' : '') +
       (guru ? '<button class="btn sm" data-a="dkDup" data-v="' + h(d.id) + '" aria-label="' + t('dkDup') + '" title="' + t('dkDup') + '">⧉</button>' : '') +
       (guru ? '<button class="btn sm bad" data-a="dkDel" data-v="' + h(d.id) + '" aria-label="' + t('del') + '">🗑</button>' : '') + '</div></div>';
-  }).join('') + '</div>' : '<p class="empty">' + t(guru ? 'dkEmptyG' : 'dkEmptyV') + '</p>';
+  };
+  var grp = {}, gk = [];
+  list.forEach(function (d) { var m = ymd(d.masa).slice(0, 7); if (!grp[m]) { grp[m] = []; gk.push(m); } grp[m].push(d); });
+  gk.sort().reverse();
+  var files = list.length ? gk.map(function (m) {
+    var mn; try { mn = new Date(m + '-15T12:00:00').toLocaleDateString(kalLoc(), { month: 'long', year: 'numeric' }); } catch (e) { mn = m; }
+    return '<h3 class="dk-mon" dir="auto">' + h(mn) + ' <span class="chip">' + kn(grp[m].length) + '</span></h3><div class="dk-files">' + grp[m].map(card).join('') + '</div>';
+  }).join('') : '<p class="empty">' + t(guru ? 'dkEmptyG' : 'dkEmptyV') + '</p>';
   var up = guru ? '<div><input type="file" id="dkFile" data-j="' + jenis + '" multiple hidden><button class="btn pri" data-a="dkUp">' + ic('upload', 16) + t('dkUpload') + '</button></div>' : '';
   layout(root, 'dk|' + jenis + '|' + lang + role(), '<div data-r="a"></div>', {
     a: '<div class="stack" style="gap:16px">' + banner() + '<div class="row between"><h1 dir="auto">' + title + '</h1>' + up + '</div>' + (dkWeekChip() ? '<div class="row">' + dkWeekChip() + '</div>' : '') + files +
@@ -5491,6 +5507,33 @@ function dkActions() {
         DK.busy = false;
         if (!r.ok) return toast(r.message, true);
         S.data.dokumen = (S.data.dokumen || []).concat([r.data.dokumen]); DK.sel[m.jenis] = r.data.dokumen.id; DK.topics = null; DK.topicsKey = ''; toast(t('dkDuped')); render();
+      });
+    }).catch(function () { DK.busy = false; toast(t('netErr'), true); });
+  };
+  A.dkRen = function (el) {
+    var id = val(el), m = by(S.data.dokumen, id); if (!m || role() !== 'guru') return;
+    var dot = m.nama.lastIndexOf('.'), base = dot > 0 ? m.nama.slice(0, dot) : m.nama;
+    modal('<h3>' + t('dkRen') + '</h3><label class="f">' + t('dkRenName') + '<input id="dkRnIn" dir="auto" maxlength="100" value="' + h(base) + '"></label><div class="row"><button class="btn pri" data-a="dkRenOk" data-v="' + h(id) + '">' + t('dkRenOk') + '</button><button class="btn" data-a="close">' + t('cancel') + '</button></div>');
+    var inp = $('dkRnIn'); if (inp) { inp.focus(); inp.select(); }
+  };
+  A.dkRenOk = function (el) {
+    var id = val(el), m = by(S.data.dokumen, id), inp = $('dkRnIn'); if (!m || !inp || DK.busy || role() !== 'guru') return;
+    var dot = m.nama.lastIndexOf('.'), ext = dot > 0 ? m.nama.slice(dot) : '', nm = inp.value.replace(/[\\\/]/g, '-').replace(/\s+/g, ' ').trim();
+    if (!nm) return toast(t('dkRenName'), true);
+    if (ext && nm.toLowerCase().slice(-ext.length) !== ext.toLowerCase()) nm += ext;
+    if (nm === m.nama) return closeModal();
+    if ((S.data.dokumen || []).some(function (d) { return d.id !== id && d.nama === nm; })) return toast(t('dkRenName') + ' ✗', true);
+    DK.busy = true; closeModal(); toast(t('dkUploading'));
+    var ed = dkEdits(id);
+    dkLoad(id).then(function (c) {
+      if (!c || !c.u8) { DK.busy = false; return toast(t('dkErr'), true); }
+      return (ed.length && c.kind === 'docx' ? DOKUMEN.buildDocx(c.u8, ed) : Promise.resolve(c.u8)).then(function (u) {
+        return call('simpanDokumen', { id: id, jenis: m.jenis, fail: { nama: nm, mime: m.mime || DK_DOCX, data: DOKUMEN.toB64(u) } }).then(function (r) {
+          DK.busy = false;
+          if (!r.ok) return toast(r.message, true);
+          Object.keys(r.data.dokumen).forEach(function (k) { m[k] = r.data.dokumen[k]; });
+          delete DK.cache[id]; delete DK.ed[id]; DK.topics = null; DK.topicsKey = ''; toast(t('dkRenDone')); render();
+        });
       });
     }).catch(function () { DK.busy = false; toast(t('netErr'), true); });
   };
