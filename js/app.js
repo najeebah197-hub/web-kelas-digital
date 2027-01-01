@@ -417,7 +417,16 @@ var T = {
   dkEmptyV: ['Belum ada fail.', 'No files yet.', 'لا توجد ملفات بعد.'],
   dkOpen: ['Buka', 'Open', 'فتح'],
   tabKal: ['Kalendar', 'Calendar', 'التقويم'],
-  kalTitle: ['Kalendar JPI 2027', 'JPI Calendar 2027', 'تقويم JPI 2027'],
+  kalTitle: ['Kalendar', 'Calendar', 'التقويم'],
+  kalYear: ['Kalendar setahun', 'Year calendar', 'التقويم السنوي'],
+  kalStart: ['bermula', 'starts', 'يبدأ'],
+  kalEnd: ['tamat', 'ends', 'ينتهي'],
+  kalCat_pub: ['Cuti kelepasan awam', 'Public holiday', 'إجازة رسمية'],
+  kalCat_brk: ['Cuti penggal', 'Term holiday', 'إجازة الفصل'],
+  kalCat_evt: ['Program / acara', 'Programme / event', 'برنامج / فعالية'],
+  kalCat_exm: ['Peperiksaan', 'Examination', 'امتحان'],
+  kalCat_trm: ['Penggal (mula/tamat)', 'Term (start/end)', 'الفصل (بداية/نهاية)'],
+  kalHjNote: ['Tarikh Hijri dikira automatik; mungkin berbeza sehari daripada penetapan rasmi.', 'Hijri dates are calculated automatically and may differ by a day from the official announcement.', 'التواريخ الهجرية محسوبة تلقائيًا وقد تختلف بيوم عن الإعلان الرسمي.'],
   kalSched: ['Jadual Penggal', 'Term Schedule', 'جدول الفصول الدراسية'],
   kalBreak: ['Cuti Penggal', 'Term Holidays', 'إجازات الفصول'],
   kalPub: ['Cuti Kelepasan Awam', 'Public Holidays', 'الإجازات الرسمية'],
@@ -426,12 +435,12 @@ var T = {
   kalFrom: ['Dari', 'From', 'من'],
   kalTo: ['Hingga', 'To', 'إلى'],
   kalDays: ['Hari', 'Days', 'أيام'],
-  kalHijri: ['Hijri', 'Hijri', 'هجري'],
+  kalHijri: ['Hijri (kiraan)', 'Hijri (calculated)', 'هجري (حساب)'],
   kalDate: ['Tarikh', 'Date', 'التاريخ'],
   kalInTerm: ['Sekarang: {n}', 'Now: {n}', 'الآن: {n}'],
   kalOff: ['Tiada dalam penggal (cuti)', 'Not in term (holiday)', 'خارج الفصل (إجازة)'],
   kalNext: ['Seterusnya: {n} — {d}', 'Next: {n} — {d}', 'التالي: {n} — {d}'],
-  kalSrc: ['Sumber: Kalendar JPI 2027, Kementerian Hal Ehwal Ugama.', 'Source: JPI Calendar 2027, Ministry of Religious Affairs.', 'المصدر: تقويم JPI 2027، وزارة الشؤون الدينية.'],
+  kalSrc: ['Sumber: Kalendar JPI, Kementerian Hal Ehwal Ugama, dan perancang guru. Cuti ganti dan peristiwa lain: rujuk kalendar rasmi.', 'Source: JPI Calendar, Ministry of Religious Affairs, and the teacher\'s planner. Replacement holidays and other events: see the official calendar.', 'المصدر: تقويم JPI، وزارة الشؤون الدينية، ومخطط المعلم. الإجازات البديلة وأحداث أخرى: راجع التقويم الرسمي.'],
   kalOpen: ['Buka kalendar rasmi (PDF)', 'Open official calendar (PDF)', 'فتح التقويم الرسمي (PDF)'],
   kalCN: ['Tarikh cuti ganti dan peristiwa lain: rujuk kalendar rasmi.', 'Replacement holidays and other events: see the official calendar.', 'الإجازات البديلة وأحداث أخرى: راجع التقويم الرسمي.'],
   dkAddSame: ['Tambah lesson (Minggu {n})', 'Add lesson (Week {n})', 'إضافة درس (الأسبوع {n})'],
@@ -5224,64 +5233,93 @@ function dkDetail(jenis, id) {
   if (c.kind === 'img') return bar + '<img class="dk-img" alt="' + h(meta.nama) + '" src="' + h(c.url) + '">';
   return bar + '<p class="muted">' + t('dkNoPrev') + '</p>';
 }
-var KAL = {
-  terms: [['I', '2027-01-04', '2027-02-24', 33], ['II', '2027-03-15', '2027-05-29', 54], ['III', '2027-06-08', '2027-08-07', 43], ['IV', '2027-08-23', '2027-11-30', 72]],
-  breaks: [['2027-02-25', '2027-03-14', 18], ['2027-05-30', '2027-06-07', 9], ['2027-08-08', '2027-08-22', 15], ['2027-12-01', '2027-12-31', 31]],
-  pub: [
-    [['Awal Tahun Masihi', 'New Year\'s Day', 'رأس السنة الميلادية'], '2027-01-01', '', '22 Rejab 1448'],
-    [['Israk dan Mikraj', 'Isra\' and Mi\'raj', 'الإسراء والمعراج'], '2027-01-06', '', '27 Rejab 1448'],
-    [['Tahun Baru Cina', 'Chinese New Year', 'رأس السنة الصينية'], '2027-02-06', '', ''],
-    [['Awal Ramadhan', 'First of Ramadhan', 'أول رمضان'], '2027-02-08', '', '1 Ramadhan 1448'],
-    [['Hari Kebangsaan Ke-81', 'National Day (81st)', 'اليوم الوطني الحادي والثمانون'], '2027-02-23', '', ''],
-    [['Nuzul Al-Quran', 'Nuzul Al-Quran', 'نزول القرآن'], '2027-02-24', '', '17 Ramadhan 1448'],
-    [['Hari Raya Aidil Fitri', 'Hari Raya Aidil Fitri', 'عيد الفطر'], '2027-03-10', '2027-03-13', '1–4 Syawal 1448'],
-    [['Hari Raya Aidil Adha', 'Hari Raya Aidil Adha', 'عيد الأضحى'], '2027-05-17', '', '10 Zulhijjah 1448'],
-    [['Awal Muharam (Ilal Hijrah 1449)', 'Islamic New Year 1449', 'رأس السنة الهجرية 1449'], '2027-06-07', '', '1 Muharam 1449'],
-    [['Hari Keputeraan KDYMM', 'Sultan\'s Birthday', 'عيد ميلاد جلالة السلطان'], '2027-07-15', '', ''],
-    [['Maulud Nabi', 'Prophet\'s Birthday', 'المولد النبوي'], '2027-08-16', '', '13 Rabiulawal 1449'],
-    [['Hari Krismas', 'Christmas Day', 'عيد الميلاد'], '2027-12-25', '', '26 Rejab 1449']
-  ],
-  exam: [
-    [['O Level / IGCSE Brunei-Cambridge (Mei/Jun)', 'Brunei-Cambridge O Level / IGCSE (May/June)', 'O Level / IGCSE بروناي-كامبريدج (مايو/يونيو)'], '2027-04-26', '2027-06-11'],
-    [['SPUB (bertulis)', 'SPUB (written)', 'SPUB (كتابي)'], '2027-07-12', '2027-08-04'],
-    [['STPUB (bertulis)', 'STPUB (written)', 'STPUB (كتابي)'], '2027-08-25', '2027-09-08'],
-    [['Pra-STPUB (bertulis)', 'Pre-STPUB (written)', 'ما قبل STPUB (كتابي)'], '2027-09-09', '2027-09-18'],
-    [['O Level / IGCSE Brunei-Cambridge (Okt/Nov)', 'Brunei-Cambridge O Level / IGCSE (Oct/Nov)', 'O Level / IGCSE بروناي-كامبريدج (أكتوبر/نوفمبر)'], '2027-09-28', '2027-11-12'],
-    [['PSR', 'PSR', 'PSR'], '2027-10-07', '2027-10-13'],
-    [['SSSRU (bertulis)', 'SSSRU (written)', 'SSSRU (كتابي)'], '2027-11-10', '2027-11-24']
-  ]
-};
+var KAL = window.KAL || { year: new Date().getFullYear(), terms: [], breaks: [], pub: [], exam: [], events: [] };
+var KAL_HM = { bm: ['Muharam', 'Safar', 'Rabiulawal', 'Rabiulakhir', 'Jamadilawal', 'Jamadilakhir', 'Rejab', 'Syaaban', 'Ramadhan', 'Syawal', 'Zulkaedah', 'Zulhijjah'] };
 function kalToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-function kalFmt(iso) {
-  var d = new Date(iso + 'T12:00:00'), loc = lang === 'ar' ? 'ar' : lang === 'en' ? 'en-GB' : 'ms-BN';
-  try { return d.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', numberingSystem: 'latn' }); } catch (e) { return iso; }
-}
 function langIdx() { return LANGS.indexOf(lang); }
-function kalNm(x) { return x[langIdx()]; }
+function kalLoc() { return lang === 'ar' ? 'ar-u-nu-arab' : lang === 'en' ? 'en-GB-u-nu-latn' : 'ms-BN-u-nu-latn'; }
+function kn(x) { return lang === 'ar' ? arDigits(String(x)) : String(x); }
+function kalFmt(iso, short) {
+  var d = new Date(iso + 'T12:00:00');
+  try { return d.toLocaleDateString(kalLoc(), short ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return iso; }
+}
+function kalHj(iso) {
+  var o = dkHjFromIso(iso); if (!o) return '';
+  var nm = lang === 'ar' ? DK_HM[o.m] : KAL_HM.bm[o.m];
+  return kn(o.d) + ' ' + nm + ' ' + kn(o.y);
+}
+function kalHjRange(a, b) { return b ? kalHj(a) + ' – ' + kalHj(b) : kalHj(a); }
+function kalNm(x) { return x[langIdx()] || x[0]; }
 function kalRange(a, b, today) { return today >= a && today <= (b || a); }
+function kalTermName(x) { return (lang === 'ar' ? 'الفصل ' : lang === 'en' ? 'Term ' : 'Penggal ') + x; }
+/** Semua entri kalendar ikut kategori. cat: trm, brk, pub, exm, evt */
+function kalEntries() {
+  var out = [];
+  KAL.terms.forEach(function (x) {
+    out.push({ a: x[1], b: x[1], cat: 'trm', n: kalTermName(x[0]) + ' — ' + t('kalStart') });
+    out.push({ a: x[2], b: x[2], cat: 'trm', n: kalTermName(x[0]) + ' — ' + t('kalEnd') });
+  });
+  KAL.breaks.forEach(function (x) { out.push({ a: x[0], b: x[1], cat: 'brk', n: t('kalBreak') }); });
+  KAL.pub.forEach(function (x) { out.push({ a: x[1], b: x[2] || x[1], cat: 'pub', n: kalNm(x[0]) }); });
+  KAL.exam.forEach(function (x) { out.push({ a: x[1], b: x[2] || x[1], cat: 'exm', n: kalNm(x[0]) }); });
+  KAL.events.forEach(function (x) { out.push({ a: x[1], b: x[2] || x[1], cat: 'evt', n: kalNm(x[0]) }); });
+  return out;
+}
+function kalMonth(y, m, ents, today) {
+  var loc = kalLoc(), first = new Date(y, m, 1, 12), dim = new Date(y, m + 1, 0).getDate(), off = first.getDay(), mn, wd = '', cells = '', p2 = function (n) { return ('0' + n).slice(-2); };
+  try { mn = first.toLocaleDateString(loc, { month: 'long' }); } catch (e) { mn = String(m + 1); }
+  for (var i = 0; i < 7; i++) { var dd = new Date(2023, 0, 1 + i, 12), w; try { w = dd.toLocaleDateString(loc, { weekday: 'narrow' }); } catch (e2) { w = ''; } wd += '<span>' + h(w) + '</span>'; }
+  for (var k = 0; k < off; k++) cells += '<i></i>';
+  var list = [];
+  for (var d = 1; d <= dim; d++) {
+    var iso = y + '-' + p2(m + 1) + '-' + p2(d), cls = '', dots = '', seen = {};
+    ents.forEach(function (e) {
+      if (iso >= e.a && iso <= e.b) {
+        if (e.cat === 'brk') cls += ' kal-brk'; else if (!seen[e.cat]) { seen[e.cat] = 1; dots += '<b class="kd-' + e.cat + '"></b>'; }
+        if (e.cat === 'pub') cls += ' kal-pub';
+      }
+    });
+    if (iso === today) cls += ' kal-today';
+    cells += '<span class="' + cls.trim() + '">' + kn(d) + (dots ? '<em>' + dots + '</em>' : '') + '</span>';
+  }
+  ents.forEach(function (e) {
+    var ms = y + '-' + p2(m + 1) + '-', me = ms + p2(dim);
+    if (e.cat === 'brk') { if (e.a <= me && e.b >= ms) list.push({ a: e.a < ms ? ms + '01' : e.a, e: e }); }
+    else if (e.a >= ms && e.a <= me) list.push({ a: e.a, e: e });
+  });
+  list.sort(function (a, b) { return a.a < b.a ? -1 : a.a > b.a ? 1 : 0; });
+  var li = list.map(function (x) {
+    var e = x.e, dn = kn(Number(x.a.slice(8))), rng = e.b !== e.a ? ' <span class="muted small">(' + kalFmt(e.a, true) + ' – ' + kalFmt(e.b, true) + ')</span>' : '';
+    return '<li><span class="kal-n num">' + dn + '</span><b class="kd-' + e.cat + '"></b><span dir="auto">' + h(e.n) + rng + '</span></li>';
+  }).join('');
+  return '<section class="card solid kal-m"><div class="row between"><h3>' + h(mn) + '</h3><span class="muted small num">' + kn(y) + ' · ' + kn(list.length) + '</span></div><div class="kal-g kal-wd">' + wd + '</div><div class="kal-g">' + cells + '</div><ul class="kal-l">' + li + '</ul></section>';
+}
 function kalView(root) {
-  var today = kalToday(), L = langIdx();
+  var today = kalToday();
   var tbl = function (head, rows) { return '<div class="dc-wrap"><table class="dc-tbl dk-prog"><thead><tr>' + head.map(function (x) { return '<th>' + h(x) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>'; };
   var inTerm = KAL.terms.filter(function (x) { return kalRange(x[1], x[2], today); })[0];
-  var status = inTerm ? t('kalInTerm', { n: (lang === 'ar' ? 'الفصل ' : lang === 'en' ? 'Term ' : 'Penggal ') + inTerm[0] }) : t('kalOff');
-  var ev = [];
-  KAL.pub.forEach(function (x) { ev.push([x[1], kalNm(x[0])]); });
-  KAL.exam.forEach(function (x) { ev.push([x[1], kalNm(x[0])]); });
-  KAL.terms.forEach(function (x) { ev.push([x[1], (lang === 'ar' ? 'الفصل ' : lang === 'en' ? 'Term ' : 'Penggal ') + x[0]]); });
-  ev = ev.filter(function (x) { return x[0] > today; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
-  var nx = ev[0] ? '<span class="chip">' + t('kalNext', { n: ev[0][1], d: kalFmt(ev[0][0]) }) + '</span>' : '';
-  var rT = KAL.terms.map(function (x) { return '<tr' + (kalRange(x[1], x[2], today) ? ' class="dk-now"' : '') + '><td><b>' + (lang === 'ar' ? 'الفصل ' : lang === 'en' ? 'Term ' : 'Penggal ') + x[0] + '</b></td><td dir="auto">' + kalFmt(x[1]) + '</td><td dir="auto">' + kalFmt(x[2]) + '</td><td class="num">' + x[3] + '</td></tr>'; }).join('');
-  var rB = KAL.breaks.map(function (x) { return '<tr' + (kalRange(x[0], x[1], today) ? ' class="dk-now"' : '') + '><td dir="auto">' + kalFmt(x[0]) + '</td><td dir="auto">' + kalFmt(x[1]) + '</td><td class="num">' + x[2] + '</td></tr>'; }).join('');
-  var rP = KAL.pub.map(function (x) { return '<tr' + (kalRange(x[1], x[2], today) ? ' class="dk-now"' : '') + '><td><b>' + h(kalNm(x[0])) + '</b></td><td dir="auto">' + kalFmt(x[1]) + (x[2] ? ' – ' + kalFmt(x[2]) : '') + '</td><td dir="auto">' + h(x[3]) + '</td></tr>'; }).join('');
-  var rE = KAL.exam.map(function (x) { return '<tr' + (kalRange(x[1], x[2], today) ? ' class="dk-now"' : '') + '><td><b>' + h(kalNm(x[0])) + '</b></td><td dir="auto">' + kalFmt(x[1]) + '</td><td dir="auto">' + kalFmt(x[2]) + '</td></tr>'; }).join('');
+  var status = inTerm ? t('kalInTerm', { n: kalTermName(inTerm[0]) }) : t('kalOff');
+  var ev = kalEntries().filter(function (x) { return x.a > today && x.cat !== 'brk'; }).sort(function (a, b) { return a.a < b.a ? -1 : 1; });
+  var nx = ev[0] ? '<span class="chip">' + t('kalNext', { n: ev[0].n, d: kalFmt(ev[0].a) }) + '</span>' : '';
+  var rT = KAL.terms.map(function (x) { return '<tr' + (kalRange(x[1], x[2], today) ? ' class="dk-now"' : '') + '><td><b>' + kalTermName(x[0]) + '</b></td><td dir="auto">' + kalFmt(x[1]) + '</td><td dir="auto">' + kalFmt(x[2]) + '</td><td class="num">' + kn(x[3]) + '</td></tr>'; }).join('');
+  var rB = KAL.breaks.map(function (x) { return '<tr' + (kalRange(x[0], x[1], today) ? ' class="dk-now"' : '') + '><td dir="auto">' + kalFmt(x[0]) + '</td><td dir="auto">' + kalFmt(x[1]) + '</td><td class="num">' + kn(x[2]) + '</td></tr>'; }).join('');
+  var rP = KAL.pub.map(function (x) { return '<tr' + (kalRange(x[1], x[2], today) ? ' class="dk-now"' : '') + '><td><b>' + h(kalNm(x[0])) + '</b></td><td dir="auto">' + kalFmt(x[1]) + (x[2] ? ' – ' + kalFmt(x[2]) : '') + '</td><td dir="auto">' + h(kalHjRange(x[1], x[2])) + '</td></tr>'; }).join('');
+  var rE = KAL.exam.map(function (x) { return '<tr' + (kalRange(x[1], x[2], today) ? ' class="dk-now"' : '') + '><td><b>' + h(kalNm(x[0])) + '</b></td><td dir="auto">' + kalFmt(x[1]) + '</td><td dir="auto">' + (x[2] ? kalFmt(x[2]) : '—') + '</td></tr>'; }).join('');
+  var ents = kalEntries(), months = '';
+  for (var m = 0; m < 12; m++) months += kalMonth(KAL.year, m, ents, today);
+  var legend = ['pub', 'brk', 'evt', 'exm', 'trm'].map(function (c) { return '<span class="kal-lg"><b class="kd-' + c + '"></b>' + t('kalCat_' + c) + '</span>'; }).join('');
   layout(root, 'kal|' + lang + role(), '<div data-r="a"></div>', {
-    a: '<div class="stack" style="gap:16px">' + banner() + '<div class="row between"><h1 dir="auto">' + t('kalTitle') + '</h1><a class="btn" href="https://www.mora.gov.bn/wp-content/uploads/2026/12/KALENDAR-JPI-2027.pdf" target="_blank" rel="noopener">' + ic('link', 16) + t('kalOpen') + '</a></div>' +
+    a: '<div class="stack" style="gap:16px">' + banner() + '<div class="row between"><h1 dir="auto">' + t('kalTitle') + ' <span class="chip">' + kn(KAL.year) + '</span></h1>' +
+      (KAL.pdf ? '<a class="btn" href="' + h(KAL.pdf) + '" target="_blank" rel="noopener">' + ic('link', 16) + t('kalOpen') + '</a>' : '') + '</div>' +
       '<div class="row"><span class="chip gold">' + status + '</span>' + nx + '</div>' +
+      '<div class="kal-pair">' +
       '<section class="card solid stack"><h2>' + t('kalSched') + '</h2>' + tbl([t('kalWhat'), t('kalFrom'), t('kalTo'), t('kalDays')], rT) + '</section>' +
-      '<section class="card solid stack"><h2>' + t('kalBreak') + '</h2>' + tbl([t('kalFrom'), t('kalTo'), t('kalDays')], rB) + '</section>' +
-      '<section class="card solid stack"><h2>' + t('kalPub') + '</h2>' + tbl([t('kalWhat'), t('kalDate'), t('kalHijri')], rP) + '</section>' +
-      '<section class="card solid stack"><h2>' + t('kalExam') + '</h2>' + tbl([t('kalWhat'), t('kalFrom'), t('kalTo')], rE) + '</section>' +
-      '<p class="small muted" dir="auto">' + t('kalSrc') + ' ' + t('kalCN') + '</p></div>'
+      '<section class="card solid stack"><h2>' + t('kalBreak') + '</h2>' + tbl([t('kalFrom'), t('kalTo'), t('kalDays')], rB) + '</section></div>' +
+      '<div class="kal-pair">' +
+      '<section class="card solid stack"><h2>' + t('kalPub') + '</h2>' + tbl([t('kalWhat'), t('kalDate'), t('kalHijri')], rP) + '<p class="small muted" dir="auto">' + t('kalHjNote') + '</p></section>' +
+      '<section class="card solid stack"><h2>' + t('kalExam') + '</h2>' + tbl([t('kalWhat'), t('kalFrom'), t('kalTo')], rE) + '</section></div>' +
+      '<h2 dir="auto">' + t('kalYear') + ' ' + kn(KAL.year) + '</h2><div class="row kal-legend">' + legend + '</div><div class="kal-year">' + months + '</div>' +
+      '<p class="small muted" dir="auto">' + t('kalSrc') + '</p></div>'
   });
 }
 VIEWS.kalendar = function (root) { kalView(root); };

@@ -787,3 +787,24 @@ button.dk-lcard{display:flex!important;flex-direction:column;align-items:stretch
 .dk-hj{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .dk-hj .dk-sp{width:auto;padding:8px 10px}
 .dk-hj [data-sp=hd]{flex:0 0 84px}.dk-hj [data-sp=hm]{flex:1 1 140px}.dk-hj [data-sp=hy]{flex:0 0 104px}
+
+.kal-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:1000px){.kal-pair{grid-template-columns:minmax(0,1fr)}}
+.kal-pair .dc-tbl{font-size:.92rem}
+.kal-year{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:1100px){.kal-year{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.kal-year{grid-template-columns:minmax(0,1fr)}}
+.kal-m{padding:14px}.kal-m h3{margin:0}
+.kal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.kal-wd{font-size:.75rem;opacity:.7;margin-top:8px}
+.kal-g>span,.kal-g>i{min-height:34px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.85rem;position:relative}
+.kal-g>span.kal-brk{background:rgba(180,120,30,.18)}
+.kal-g>span.kal-pub{background:rgba(22,163,74,.2);font-weight:700}
+.kal-g>span.kal-today{outline:2px solid var(--primary,#7c3aed)}
+.kal-g em{display:flex;gap:2px;font-style:normal;position:absolute;bottom:2px}
+.kd-pub,.kd-brk,.kd-evt,.kd-exm,.kd-trm{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}
+.kd-pub{background:#16a34a}.kd-brk{background:#b7791f}.kd-evt{background:#2563eb}.kd-exm{background:#db2777}.kd-trm{background:#7c3aed}
+.kal-l{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line,rgba(0,0,0,.1));display:grid;gap:6px;font-size:.9rem}
+.kal-l li{display:flex;gap:8px;align-items:baseline}.kal-l .kal-n{min-width:1.6em;font-weight:700;text-align:end}
+.kal-l .kd-pub,.kal-l .kd-brk,.kal-l .kd-evt,.kal-l .kd-exm,.kal-l .kd-trm{margin-top:4px}
+.kal-legend{flex-wrap:wrap;gap:14px}.kal-lg{display:inline-flex;gap:6px;align-items:center;font-size:.9rem}
