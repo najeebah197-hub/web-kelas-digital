@@ -444,6 +444,15 @@ var T = {
   kalOpen: ['Buka kalendar rasmi (PDF)', 'Open official calendar (PDF)', 'فتح التقويم الرسمي (PDF)'],
   kalCN: ['Tarikh cuti ganti dan peristiwa lain: rujuk kalendar rasmi.', 'Replacement holidays and other events: see the official calendar.', 'الإجازات البديلة وأحداث أخرى: راجع التقويم الرسمي.'],
   dkAddSame: ['Tambah lesson (Minggu {n})', 'Add lesson (Week {n})', 'إضافة درس (الأسبوع {n})'],
+  dkMata: ['Subjek (المادة)', 'Subject (المادة)', 'المادة'],
+  dkMataAll: ['Semua subjek', 'All subjects', 'كل المواد'],
+  dkNoMata: ['Tanpa subjek', 'No subject', 'بلا مادة'],
+  dkMataAsk: ['Fail ini untuk subjek (المادة) apa?', 'Which subject (المادة) is this file for?', 'لأي مادة هذا الملف؟'],
+  dkMataOk: ['Teruskan', 'Continue', 'متابعة'],
+  dkMataSaved: ['Subjek disimpan.', 'Subject saved.', 'تم حفظ المادة.'],
+  dkMataSet: ['Tetapkan subjek', 'Set subject', 'تحديد المادة'],
+  dkExpAll: ['Buka semua', 'Expand all', 'فتح الكل'],
+  dkColAll: ['Tutup semua', 'Collapse all', 'طي الكل'],
   dkRen: ['Tukar nama fail', 'Rename file', 'تغيير اسم الملف'],
   dkRenOk: ['Simpan nama', 'Save name', 'حفظ الاسم'],
   dkRenDone: ['Nama fail dikemas kini.', 'File renamed.', 'تم تغيير اسم الملف.'],
@@ -5053,8 +5062,43 @@ function dkLoad(id) {
   return c.p;
 }
 /** Muat semua Program Kerja (Word) sekali untuk senarai topik isi automatik dan minggu semasa. */
+function dkMata(d) { return (d && d.mata) || ''; }
+/** Senarai subjek (المادة) daripada fail Program Kerja yang diupload. */
+function dkSubjects() {
+  var out = [];
+  dkList('program').forEach(function (d) { var m = dkMata(d).trim(); if (m && out.indexOf(m) < 0) out.push(m); });
+  return out;
+}
+/** Padankan nilai medan المادة dalam pelajaran dengan satu subjek. */
+function dkSubjOf(v) {
+  var n = dkNa(v); if (!n) return '';
+  var ss = dkSubjects(), i;
+  for (i = 0; i < ss.length; i++) if (dkNa(ss[i]) === n) return ss[i];
+  for (i = 0; i < ss.length; i++) if (n.indexOf(dkNa(ss[i])) >= 0 || dkNa(ss[i]).indexOf(n) >= 0) return ss[i];
+  return '';
+}
+function dkMataModal(cur, act, id) {
+  var ss = dkSubjects();
+  modal('<h3>' + t('dkMata') + '</h3><p>' + t('dkMataAsk') + '</p><label class="f"><input id="dkMtIn" list="dkMtL" dir="auto" maxlength="60" value="' + h(cur || '') + '"></label><datalist id="dkMtL">' + ss.map(function (x) { return '<option value="' + h(x) + '">'; }).join('') + '</datalist>' +
+    '<div class="row"><button class="btn pri" data-a="' + act + '" data-v="' + h(id || '') + '">' + t('dkMataOk') + '</button><button class="btn" data-a="close">' + t('cancel') + '</button></div>');
+  var inp = $('dkMtIn'); if (inp) { inp.focus(); inp.select(); }
+}
+function dkUploadFiles(jenis, files, mata) {
+  return files.reduce(function (pr, f) {
+    return pr.then(function () {
+      if (f.size > 30 * 1024 * 1024) { toast(f.name + ': ' + t('dkBig'), true); return; }
+      toast(t('dkUploading'));
+      return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = no; r.readAsDataURL(f); }).then(function (b64) {
+        return call('simpanDokumen', { clientId: uid(), jenis: jenis, mata: mata || '', fail: { nama: f.name, mime: f.type || 'application/octet-stream', data: b64 } });
+      }).then(function (r) {
+        if (!r.ok) return toast(f.name + ': ' + r.message, true);
+        S.data.dokumen = (S.data.dokumen || []).concat([r.data.dokumen]); DK.sel[jenis] = r.data.dokumen.id; DK.topics = null; DK.topicsKey = ''; toast(t('dkUploaded')); render();
+      }, function () { toast(t('netErr'), true); });
+    });
+  }, Promise.resolve());
+}
 function dkEnsureTopics() {
-  var progs = dkList('program').filter(function (d) { return dkKind(d) === 'docx'; }), key = progs.map(function (d) { return d.id + d.masa; }).join();
+  var progs = dkList('program').filter(function (d) { return dkKind(d) === 'docx'; }), key = progs.map(function (d) { return d.id + d.masa + dkMata(d); }).join();
   if (DK.topicsKey === key && DK.topics) return;
   if (DK.loadingKey === key) return;
   DK.loadingKey = key;
@@ -5062,8 +5106,8 @@ function dkEnsureTopics() {
     var all = [], rows = [];
     cs.forEach(function (c, i) {
       if (!c || !c.an) return;
-      c.an.topics.forEach(function (x) { var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.docNama = progs[i].nama; all.push(y); });
-      (c.an.rows || []).forEach(function (x) { rows.push(x); });
+      c.an.topics.forEach(function (x) { var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.docNama = progs[i].nama; y.mata = dkMata(progs[i]); all.push(y); });
+      (c.an.rows || []).forEach(function (x) { var z = {}; Object.keys(x).forEach(function (k) { z[k] = x[k]; }); z.mata = dkMata(progs[i]); z.docNama = progs[i].nama; rows.push(z); });
     });
     DK.topics = all; DK.rows = rows; DK.topicsKey = key; DK.loadingKey = ''; render();
   });
@@ -5143,6 +5187,13 @@ function dkSpecial(id, i, f, v) {
     if (v && !n) o += '<option value="raw" selected>' + h(v) + '</option>';
     return '<select class="dk-sp" data-sp="wk"' + at + '>' + o + '</select>';
   }
+  if (f.nlabel === 'المادة') {
+    var ss = dkSubjects(); if (!ss.length) return '';
+    var cur = dkSubjOf(v), om = '<option value="">' + t('dkPick') + '</option>';
+    ss.forEach(function (x) { om += '<option value="' + h(x) + '"' + (x === cur ? ' selected' : '') + '>' + h(x) + '</option>'; });
+    if (v && !cur) om += '<option value="raw" selected>' + h(v) + '</option>';
+    return '<select class="dk-sp" data-sp="mat"' + at + '>' + om + '</select>';
+  }
   if (f.nlabel === 'اليوم') {
     var di = dkIdx(DK_DAYS, v), od = dkOpts(DK_DAYS, di, t('dkPickDay'));
     if (v && di < 0) od += '<option value="raw" selected>' + h(v) + '</option>';
@@ -5170,9 +5221,9 @@ function dkLessonHtml(id, L, i, guru) {
   var longs = { 'الموضوع': 1, 'عناصر الموضوع': 1, 'الغرض الخاص': 1, 'الإجراء': 1, 'النشاط': 1, 'الوسائل التعلمية': 1, 'تطبيق السلوك المحمودة': 1, 'التقييم الذاتي': 1 };
   var auto = '';
   if (guru) {
-    var tp = DK.topics || [];
+    var tp = DK.topics || [], fM = L.fields.filter(function (z) { return z.nlabel === 'المادة'; })[0], sj = fM ? dkSubjOf(dkFieldVal(id, fM, L.tbl)) : '';
     auto = '<label class="f dk-auto-l">' + t('dkAuto') + (tp.length ? '<select class="dk-auto" data-doc="' + h(id) + '" data-l="' + i + '" aria-label="' + t('dkAuto') + '"><option value="">' + t('dkPick') + '</option>' +
-      tp.map(function (x, k) { return '<option value="' + k + '">' + h((x.minggu ? x.minggu + ' · ' : '') + x.topik) + (x.periode ? ' — ' + h(x.periode) : '') + '</option>'; }).join('') + '</select>'
+      tp.map(function (x, k) { return sj && dkNa(x.mata) !== dkNa(sj) ? '' : '<option value="' + k + '">' + h((x.minggu ? x.minggu + ' · ' : '') + x.topik) + (x.periode ? ' — ' + h(x.periode) : '') + '</option>'; }).join('') + '</select>'
       : '<span class="small muted">' + t('dkNoProg') + '</span>') + '</label>';
   }
   var fields = L.fields.map(function (f) {
@@ -5332,15 +5383,18 @@ function kalView(root) {
 }
 VIEWS.kalendar = function (root) { kalView(root); };
 function dkView(jenis, root) {
-  var guru = role() === 'guru', list = dkList(jenis), sel = DK.sel[jenis];
+  var guru = role() === 'guru', all = dkList(jenis), sel = DK.sel[jenis];
+  var subs = []; if (jenis === 'program') all.forEach(function (d) { var m = dkMata(d); if (subs.indexOf(m) < 0) subs.push(m); });
+  var sf = DK.subF || ''; if (jenis !== 'program' || (sf !== '' && subs.indexOf(sf) < 0)) sf = DK.subF = '';
+  var list = jenis === 'program' && sf !== '' ? all.filter(function (d) { return dkMata(d) === sf; }) : all;
   if (!sel || !by(list, sel)) sel = DK.sel[jenis] = list.length ? list[0].id : '';
   if (sel && !DK.cache[sel]) dkLoad(sel);
   dkEnsureTopics();
   var title = t(jenis === 'rancang' ? 'tabRancang' : 'tabProgram');
   var card = function (d) {
     var k = dkKind(d);
-    return '<div class="card solid dk-file" aria-current="' + (d.id === sel) + '"><button class="dk-pick" data-a="dkOpen" data-v="' + h(d.id) + '"><span class="dk-em">' + dkEmoji(k, d.nama) + '</span><span class="dk-nm" dir="auto">' + h(d.nama) + '<br><span class="small muted">' + dkSize(d.saiz) + ' · ' + h(ymd(d.masa)) + '</span></span></button>' +
-      '<div class="row dk-fb">' + (guru ? '<button class="btn sm" data-a="dkRen" data-v="' + h(d.id) + '" aria-label="' + t('dkRen') + '" title="' + t('dkRen') + '">✏️</button>' : '') +
+    return '<div class="card solid dk-file" aria-current="' + (d.id === sel) + '"><button class="dk-pick" data-a="dkOpen" data-v="' + h(d.id) + '"><span class="dk-em">' + dkEmoji(k, d.nama) + '</span><span class="dk-nm" dir="auto">' + h(d.nama) + '<br><span class="small muted">' + dkSize(d.saiz) + ' · ' + h(ymd(d.masa)) + '</span>' + (jenis === 'program' ? '<br><span class="chip" dir="auto">📘 ' + (h(dkMata(d)) || t('dkNoMata')) + '</span>' : '') + '</span></button>' +
+      '<div class="row dk-fb">' + (guru && jenis === 'program' ? '<button class="btn sm" data-a="dkMata" data-v="' + h(d.id) + '" aria-label="' + t('dkMataSet') + '" title="' + t('dkMataSet') + '">📘</button>' : '') + (guru ? '<button class="btn sm" data-a="dkRen" data-v="' + h(d.id) + '" aria-label="' + t('dkRen') + '" title="' + t('dkRen') + '">✏️</button>' : '') +
       (guru ? '<button class="btn sm" data-a="dkDown" data-v="' + h(d.id) + '" aria-label="' + t('dkDown') + '" title="' + t('dkDown') + '">' + ic('download', 16) + '</button>' : '') +
       (guru ? '<button class="btn sm" data-a="dkDup" data-v="' + h(d.id) + '" aria-label="' + t('dkDup') + '" title="' + t('dkDup') + '">⧉</button>' : '') +
       (guru ? '<button class="btn sm bad" data-a="dkDel" data-v="' + h(d.id) + '" aria-label="' + t('del') + '">🗑</button>' : '') + '</div></div>';
@@ -5348,13 +5402,18 @@ function dkView(jenis, root) {
   var grp = {}, gk = [];
   list.forEach(function (d) { var m = ymd(d.masa).slice(0, 7); if (!grp[m]) { grp[m] = []; gk.push(m); } grp[m].push(d); });
   gk.sort().reverse();
-  var files = list.length ? gk.map(function (m) {
-    var mn; try { mn = new Date(m + '-15T12:00:00').toLocaleDateString(kalLoc(), { month: 'long', year: 'numeric' }); } catch (e) { mn = m; }
-    return '<h3 class="dk-mon" dir="auto">' + h(mn) + ' <span class="chip">' + kn(grp[m].length) + '</span></h3><div class="dk-files">' + grp[m].map(card).join('') + '</div>';
+  var mon = DK.mon || (DK.mon = {});
+  var files = list.length ? '<div class="row dk-monctl"><button class="btn sm" data-a="dkMonAll" data-v="1">' + t('dkExpAll') + '</button><button class="btn sm" data-a="dkMonAll" data-v="0">' + t('dkColAll') + '</button></div>' + gk.map(function (m, ix) {
+    var mn, key = jenis + '|' + m, has = !!by(grp[m], sel), op = mon[key] !== undefined ? mon[key] : (ix === 0 || has);
+    try { mn = new Date(m + '-15T12:00:00').toLocaleDateString(kalLoc(), { month: 'long', year: 'numeric' }); } catch (e) { mn = m; }
+    return '<h3 class="dk-mon"><button type="button" class="dk-mh" data-a="dkMon" data-v="' + h(key) + '" aria-expanded="' + op + '"><span class="dk-ar">' + (op ? '▾' : '◂') + '</span> <span dir="auto">' + h(mn) + '</span> <span class="chip">' + kn(grp[m].length) + '</span></button></h3>' +
+      (op ? '<div class="dk-files">' + grp[m].map(card).join('') + '</div>' : '');
   }).join('') : '<p class="empty">' + t(guru ? 'dkEmptyG' : 'dkEmptyV') + '</p>';
+  var subBar = jenis === 'program' && subs.length > 0 && !(subs.length === 1 && subs[0] === '') ? '<div class="row dk-subs" role="group" aria-label="' + t('dkMata') + '"><button type="button" class="btn sm' + (sf === '' ? ' pri' : '') + '" data-a="dkSubF" data-v="">' + t('dkMataAll') + '</button>' +
+    subs.map(function (m) { return '<button type="button" class="btn sm' + (sf === m && m !== '' ? ' pri' : '') + '" data-a="dkSubF" data-v="' + h(m || '\u0001') + '" dir="auto">📘 ' + (h(m) || t('dkNoMata')) + '</button>'; }).join('') + '</div>' : '';
   var up = guru ? '<div><input type="file" id="dkFile" data-j="' + jenis + '" multiple hidden><button class="btn pri" data-a="dkUp">' + ic('upload', 16) + t('dkUpload') + '</button></div>' : '';
   layout(root, 'dk|' + jenis + '|' + lang + role(), '<div data-r="a"></div>', {
-    a: '<div class="stack" style="gap:16px">' + banner() + '<div class="row between"><h1 dir="auto">' + title + '</h1>' + up + '</div>' + (dkWeekChip() ? '<div class="row">' + dkWeekChip() + '</div>' : '') + files +
+    a: '<div class="stack" style="gap:16px">' + banner() + '<div class="row between"><h1 dir="auto">' + title + '</h1>' + up + '</div>' + (dkWeekChip() ? '<div class="row">' + dkWeekChip() + '</div>' : '') + subBar + files +
       (sel ? '<div class="stack">' + dkDetail(jenis, sel) + '</div>' : '') + '</div>'
   });
 }
@@ -5375,9 +5434,15 @@ function dkDashProgram() {
   if (!tp) return '<section class="card solid"><p class="muted">⏳ ' + t('dkLoading') + '</p></section>';
   if (!tp.length) return '';
   var rows = DK.rows && DK.rows.length ? DK.rows : tp.map(function (x) { x.jenis = 'topik'; return x; });
+  var gs = [], gm = {};
+  rows.forEach(function (x) { var k = dkMata(x) || x.docNama || ''; if (!gm[k]) { gm[k] = []; gs.push(k); } gm[k].push(x); });
+  var thead = '<thead><tr><th>' + t('dkWeek') + '</th><th>' + t('dkDates') + '</th><th>' + t('dkTopic') + '</th><th>' + t('dkObj') + '</th></tr></thead>';
+  var tabs = gs.map(function (k) {
+    var tps = tp.filter(function (x) { return (dkMata(x) || x.docNama || '') === k; });
+    return '<section class="card solid stack"><h3 dir="auto">📘 ' + (h(k) || t('dkNoMata')) + ' <span class="chip">' + t('dkTopicsN', { n: tps.length }) + '</span></h3><div class="dc-wrap dk-dashprog"><table class="dc-tbl dk-prog">' + thead + '<tbody>' + dkProgRows(gm[k], tps) + '</tbody></table></div></section>';
+  }).join('');
   return '<section class="card solid stack"><div class="row between"><h2>' + t('dkAllTopics') + ' <span class="chip">' + t('dkTopicsN', { n: tp.length }) + '</span></h2>' +
-    '<button class="btn sm" data-a="go" data-v="program">' + t('dkOpenProg') + '</button></div>' + dkWeekChip() +
-    '<div class="dc-wrap dk-dashprog"><table class="dc-tbl dk-prog"><thead><tr><th>' + t('dkWeek') + '</th><th>' + t('dkDates') + '</th><th>' + t('dkTopic') + '</th><th>' + t('dkObj') + '</th></tr></thead><tbody>' + dkProgRows(rows, tp) + '</tbody></table></div></section>';
+    '<button class="btn sm" data-a="go" data-v="program">' + t('dkOpenProg') + '</button></div>' + dkWeekChip() + '<div class="kal-pair">' + tabs + '</div></section>';
 }
 /** Dashboard: guru = senarai lawatan; pelawat = borang komen + cop. */
 function lawatanCard() {
@@ -5503,12 +5568,36 @@ function dkActions() {
       if (!c || !c.u8) { DK.busy = false; return toast(t('dkErr'), true); }
       var nm = m.nama, dot = nm.lastIndexOf('.'), base = dot > 0 ? nm.slice(0, dot) : nm, ext = dot > 0 ? nm.slice(dot) : '', k = 1, cand;
       do { cand = base + ' (' + t('dkCopy') + (k > 1 ? ' ' + k : '') + ')' + ext; k++; } while ((S.data.dokumen || []).some(function (d) { return d.nama === cand; }));
-      return call('simpanDokumen', { clientId: uid(), jenis: m.jenis, fail: { nama: cand, mime: m.mime || DK_DOCX, data: DOKUMEN.toB64(c.u8) } }).then(function (r) {
+      return call('simpanDokumen', { clientId: uid(), jenis: m.jenis, mata: dkMata(m), fail: { nama: cand, mime: m.mime || DK_DOCX, data: DOKUMEN.toB64(c.u8) } }).then(function (r) {
         DK.busy = false;
         if (!r.ok) return toast(r.message, true);
         S.data.dokumen = (S.data.dokumen || []).concat([r.data.dokumen]); DK.sel[m.jenis] = r.data.dokumen.id; DK.topics = null; DK.topicsKey = ''; toast(t('dkDuped')); render();
       });
     }).catch(function () { DK.busy = false; toast(t('netErr'), true); });
+  };
+  A.dkMon = function (el) { var k = val(el), m = DK.mon || (DK.mon = {}), cur = m[k]; if (cur === undefined) { var c = document.querySelector('[data-a="dkMon"][data-v="' + k + '"]'); cur = c && c.getAttribute('aria-expanded') === 'true'; } m[k] = !cur; render(); };
+  A.dkMonAll = function (el) {
+    var on = val(el) === '1', m = DK.mon || (DK.mon = {});
+    Array.prototype.forEach.call(document.querySelectorAll('[data-a="dkMon"]'), function (b) { m[b.getAttribute('data-v')] = on; });
+    render();
+  };
+  A.dkSubF = function (el) { var v = val(el); DK.subF = v === '\u0001' ? '' : v; if (v === '\u0001') DK.subF = ''; render(); };
+  A.dkMata = function (el) {
+    var id = val(el), m = by(S.data.dokumen, id); if (!m || role() !== 'guru') return;
+    dkMataModal(dkMata(m), 'dkMataSave', id);
+  };
+  A.dkMataSave = function (el) {
+    var id = val(el), m = by(S.data.dokumen, id), inp = $('dkMtIn'); if (!m || !inp) return;
+    var v = inp.value.replace(/\s+/g, ' ').trim(); closeModal();
+    call('tetapMataDokumen', { id: id, mata: v }).then(function (r) {
+      if (!r.ok) return toast(r.message, true);
+      m.mata = r.data.mata; DK.topics = null; DK.topicsKey = ''; toast(t('dkMataSaved')); render();
+    }, function () { toast(t('netErr'), true); });
+  };
+  A.dkUpOk = function () {
+    var inp = $('dkMtIn'), pe = DK.pend; if (!pe) return closeModal();
+    var mata = inp ? inp.value.replace(/\s+/g, ' ').trim() : ''; DK.pend = null; closeModal();
+    dkUploadFiles(pe.jenis, pe.files, mata);
   };
   A.dkRen = function (el) {
     var id = val(el), m = by(S.data.dokumen, id); if (!m || role() !== 'guru') return;
@@ -5596,6 +5685,7 @@ document.addEventListener('change', function (e) {
     if (!LS) return;
     var fv = function (n) { var ff = LS.fields.filter(function (z) { return z.nlabel === n; })[0]; return ff ? dkFieldVal(idS, ff, LS.tbl) : ''; };
     if (sp === 'wk') { if (el.value !== 'raw') dkPut(idS, LS, 'الأسبوع', [el.value], false); }
+    else if (sp === 'mat') { if (el.value !== 'raw') dkPut(idS, LS, 'المادة', [el.value], false); }
     else if (sp === 'day') { if (el.value !== '' && el.value !== 'raw') dkPut(idS, LS, 'اليوم', [DK_DAYS[Number(el.value)]], false); }
     else if (sp === 'greg') {
       if (!el.value) return;
@@ -5618,18 +5708,9 @@ document.addEventListener('change', function (e) {
   }
   if (el.id === 'dkFile') {
     var jenis = el.getAttribute('data-j'), files = Array.prototype.slice.call(el.files || []); el.value = '';
-    files.reduce(function (pr, f) {
-      return pr.then(function () {
-        if (f.size > 30 * 1024 * 1024) { toast(f.name + ': ' + t('dkBig'), true); return; }
-        toast(t('dkUploading'));
-        return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = no; r.readAsDataURL(f); }).then(function (b64) {
-          return call('simpanDokumen', { clientId: uid(), jenis: jenis, fail: { nama: f.name, mime: f.type || 'application/octet-stream', data: b64 } });
-        }).then(function (r) {
-          if (!r.ok) return toast(f.name + ': ' + r.message, true);
-          S.data.dokumen = (S.data.dokumen || []).concat([r.data.dokumen]); DK.sel[jenis] = r.data.dokumen.id; DK.topics = null; DK.topicsKey = ''; toast(t('dkUploaded')); render();
-        }, function () { toast(t('netErr'), true); });
-      });
-    }, Promise.resolve());
+    if (!files.length) return;
+    if (jenis === 'program') { DK.pend = { jenis: jenis, files: files }; dkMataModal(DK.subF || '', 'dkUpOk', ''); return; }
+    dkUploadFiles(jenis, files, '');
   }
 });
 dkActions();

@@ -814,3 +814,8 @@ button.dk-lcard{display:flex!important;flex-direction:column;align-items:stretch
 .kal-l li{display:flex;gap:8px;align-items:baseline}.kal-l .kal-n{min-width:1.6em;font-weight:700;text-align:end}
 .kal-l .kd-pub,.kal-l .kd-brk,.kal-l .kd-evt,.kal-l .kd-exm,.kal-l .kd-trm{margin-top:4px}
 .kal-legend{flex-wrap:wrap;gap:14px}.kal-lg{display:inline-flex;gap:6px;align-items:center;font-size:.9rem}
+
+.dk-mh{all:unset;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-weight:700;padding:6px 10px;border-radius:12px}
+.dk-mh:hover,.dk-mh:focus-visible{background:rgba(124,58,237,.1)}
+.dk-monctl,.dk-subs{flex-wrap:wrap;gap:8px}
+.dk-dashprog{max-height:520px;overflow:auto}
